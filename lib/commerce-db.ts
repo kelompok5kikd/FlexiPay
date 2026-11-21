@@ -98,6 +98,48 @@ rentals.push(...extraRentals);
 for(const r of extraRentals){const n=String(extraRentals.indexOf(r)+1).padStart(2,"0");owners.push({id:`owner-${r.id}`,name:`Pemilik ${r.title}`,phone:`080000000${n}`,wa:`628000000${n}`,email:`pemilik${n}@contoh.flexipay.invalid`})}
 
 let seedInitialization: Promise<void> | undefined;
+
+async function commerceSeedsAreInitialized() {
+  const row = await queryOne(`
+    SELECT
+      (SELECT COUNT(*) FROM commerce_products WHERE id = ANY($1::text[])) AS product_count,
+      (SELECT COUNT(*) FROM rental_owners WHERE id = ANY($2::text[])) AS owner_count,
+      (SELECT COUNT(*) FROM rental_listings WHERE id = ANY($3::text[])) AS rental_count,
+      NOT EXISTS (
+        SELECT 1
+        FROM unnest($4::text[], $5::text[], $6::integer[]) AS expected(id, image_url, is_active)
+        LEFT JOIN commerce_products product ON product.id = expected.id
+        WHERE product.id IS NULL
+          OR product.image_url IS DISTINCT FROM expected.image_url
+          OR product.is_active IS DISTINCT FROM expected.is_active
+      ) AS products_consistent,
+      NOT EXISTS (
+        SELECT 1
+        FROM unnest($7::text[], $8::text[], $9::integer[]) AS expected(id, image_url, is_active)
+        LEFT JOIN rental_listings listing ON listing.id = expected.id
+        WHERE listing.id IS NULL
+          OR listing.image_url IS DISTINCT FROM expected.image_url
+          OR listing.is_active IS DISTINCT FROM expected.is_active
+      ) AS rentals_consistent
+  `, [
+    products.map((product) => product.id),
+    owners.map((owner) => owner.id),
+    rentals.map((rental) => rental.id),
+    extraProducts.map((product) => product.id),
+    extraProducts.map((product) => product.image),
+    extraProducts.map((_, index) => index < 12 ? 1 : 0),
+    extraRentals.map((rental) => rental.id),
+    extraRentals.map((rental) => rental.image),
+    extraRentals.map((_, index) => index < 12 ? 1 : 0),
+  ]);
+
+  return Number(row?.product_count) === products.length
+    && Number(row?.owner_count) === owners.length
+    && Number(row?.rental_count) === rentals.length
+    && row?.products_consistent === true
+    && row?.rentals_consistent === true;
+}
+
 async function seedCommerce() {
   await withTransaction(async (client) => {
     for (const product of products) {
@@ -133,7 +175,10 @@ async function seedCommerce() {
 }
 
 async function ensureCommerceSeeds() {
-  seedInitialization ??= seedCommerce().catch((error: unknown) => {
+  seedInitialization ??= (async () => {
+    if (await commerceSeedsAreInitialized()) return;
+    await seedCommerce();
+  })().catch((error: unknown) => {
     seedInitialization = undefined;
     throw error;
   });

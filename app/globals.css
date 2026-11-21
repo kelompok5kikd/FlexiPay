@@ -35,12 +35,26 @@
 .feature-steps article h3{margin:20px 0 9px}
 .feature-steps article p{max-width:unset}
 .feature-body-cara-kerja>.steps:after{content:""}
+.feature-loading-header{height:84px;background:#132b4e;display:flex;align-items:center;justify-content:space-between;padding:0 4.4%}
+.feature-loading-brand{width:150px;height:42px;border-radius:12px;background:#fff url("/flexipay-logo.png") center/contain no-repeat}
+.feature-loading-nav{display:flex;gap:26px}
+.feature-loading-nav span{width:58px;height:7px;border-radius:6px;background:#ffffff25}
+.feature-loading-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.feature-loading-card{overflow:hidden;border:1px solid #e6ebf2;border-radius:15px;background:#fff}
+.feature-loading-image,.feature-loading-line{background:linear-gradient(90deg,#eef2f6 25%,#f8fafc 37%,#eef2f6 63%);background-size:400% 100%;animation:feature-loading-shimmer 1.4s ease infinite}
+.feature-loading-image{height:205px}
+.feature-loading-line{height:12px;margin:17px 17px 0;border-radius:8px}
+.feature-loading-line-short{width:55%;margin-bottom:18px}
+@keyframes feature-loading-shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 .application-info{max-width:780px;margin:8px auto;display:flex;gap:20px;padding:30px;border:1px solid #dce7f5;border-radius:18px;background:#f8fbff}
 .application-info-icon{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e6efff;color:var(--blue);font-size:22px;font-weight:800}
 .application-info h2{margin:3px 0 10px;color:#17345e;font-size:23px}
 .application-info p{color:#72819a;font-size:14px;line-height:1.75;max-width:620px}
 .application-info .button{margin-top:8px}
 @media(max-width:780px){.feature-hero{padding:55px 7% 42px}.feature-hero h1{font-size:clamp(38px,9vw,54px);letter-spacing:-1.7px}.feature-hero>p{font-size:14px}.feature-body{padding:38px 7% 60px}.feature-cards{grid-template-columns:1fr}.feature-cards .benefit-card{min-height:205px}.feature-product{margin:-38px -7% -60px}.feature-steps{gap:14px}.application-info{padding:23px;gap:14px}}
+@media(max-width:900px){.feature-loading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.feature-loading-header{height:70px;padding:0 5%}.feature-loading-nav{display:none}.feature-loading-image{height:clamp(118px,34vw,170px)}}
+@media(max-width:390px){.feature-loading-grid{grid-template-columns:1fr}.feature-loading-image{height:210px}}
 
 /* FlexiPay internal admin portal */
 .admin-login-page{min-height:100vh;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 80% 15%,#174a8a 0,#102d56 34%,#0b1c34 78%);font-family:Poppins,"Avenir Next",Arial,sans-serif}
