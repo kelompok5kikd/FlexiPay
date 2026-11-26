@@ -1,0 +1,680 @@
+.section {
+  margin-top: 20px;
+  padding: 22px 24px;
+  border: 1px solid #e2eaf4;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 7px 22px #17335507;
+}
+
+.header,
+.cardHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.eyebrow {
+  color: #1764d5;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.header h2,
+.cardHeading h3 {
+  margin: 6px 0 0;
+  color: #19375f;
+  font-size: 20px;
+  letter-spacing: -.5px;
+}
+
+.header p,
+.cardHeading p {
+  margin: 6px 0 0;
+  color: #8291a6;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.periodTabs {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #e4eaf3;
+  border-radius: 12px;
+  background: #f7f9fc;
+}
+
+.periodTabs button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #71819a;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.periodTabs button:hover {
+  color: #155bc8;
+}
+
+.periodTabs .activePeriod {
+  background: #1764f5;
+  color: #fff;
+  box-shadow: 0 4px 10px #1764f533;
+}
+
+.periodTabs .activePeriod:hover {
+  color: #fff;
+}
+
+.limitUsage {
+  display: grid;
+  grid-template-columns: minmax(180px, 250px) minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 14px 16px;
+  border: 1px solid #e3ecf8;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.limitUsageCopy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.limitUsageCopy div {
+  display: grid;
+  gap: 4px;
+}
+
+.limitUsageCopy span {
+  color: #71839d;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.limitUsageCopy strong {
+  color: #173f79;
+  font-size: 15px;
+}
+
+.limitUsageCopy small {
+  color: #8d9bb0;
+  font-size: 8px;
+  text-align: right;
+}
+
+.limitUsage progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  appearance: none;
+  background: #e5ebf3;
+}
+
+.limitUsage progress::-webkit-progress-bar {
+  border-radius: 8px;
+  background: #e5ebf3;
+}
+
+.limitUsage progress::-webkit-progress-value {
+  border-radius: 8px;
+  background: #1764f5;
+}
+
+.limitUsage progress::-moz-progress-bar {
+  border-radius: 8px;
+  background: #1764f5;
+}
+
+.limitUsage>b {
+  color: #155bc8;
+  font-size: 12px;
+  text-align: right;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metric {
+  min-width: 0;
+  min-height: 104px;
+  padding: 15px;
+  border: 1px solid #e6ecf4;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.metric span,
+.metric small {
+  display: block;
+  color: #8291a6;
+  font-size: 9px;
+}
+
+.metric span {
+  font-weight: 700;
+}
+
+.metric strong {
+  display: block;
+  margin: 10px 0 6px;
+  overflow: hidden;
+  color: #1b355a;
+  font-size: clamp(15px, 1.8vw, 21px);
+  letter-spacing: -.4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metric small {
+  line-height: 1.5;
+}
+
+.visualGrid,
+.detailGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, .95fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.card {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #e5ebf3;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.cardHeading h3 {
+  font-size: 15px;
+  letter-spacing: -.3px;
+}
+
+.cardHeading p {
+  margin-top: 4px;
+  font-size: 9px;
+}
+
+.currentIndicator {
+  flex: none;
+  color: #8796aa;
+  font-size: 9px;
+}
+
+.chartTotal {
+  display: block;
+  margin: 15px 0 10px;
+  color: #1b355a;
+  font-size: 21px;
+}
+
+.chartLayout {
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr);
+  gap: 7px;
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 0 24px;
+  color: #9aa8bb;
+  font-size: 8px;
+}
+
+.plot {
+  position: relative;
+  height: 220px;
+  border-bottom: 1px solid #e7edf5;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(25% - 1px),
+    #e8edf5 calc(25% - 1px),
+    #e8edf5 25%
+  );
+}
+
+.barGroups {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.barGroup {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: minmax(0, 1fr) 24px;
+}
+
+.barPair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 3px;
+}
+
+.currentBar,
+.previousBar {
+  width: min(22px, 32%);
+  min-height: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+.currentBar {
+  background: #1764f5;
+}
+
+.previousBar {
+  background: #b6caff;
+}
+
+.axisLabel {
+  overflow: hidden;
+  color: #8493a8;
+  font-size: 8px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 12px;
+  color: #8291a6;
+  font-size: 9px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i,
+.donutLegend i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 3px;
+}
+
+.legendCurrent {
+  background: #1764f5;
+}
+
+.legendPrevious {
+  background: #b6caff;
+}
+
+.donutSection {
+  display: grid;
+  grid-template-columns: minmax(120px, 155px) minmax(0, 1fr);
+  align-items: center;
+  gap: 17px;
+  margin-top: 20px;
+}
+
+.donut {
+  display: grid;
+  width: min(100%, 155px);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.donutCenter {
+  display: flex;
+  width: 65%;
+  height: 65%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #fff;
+  text-align: center;
+}
+
+.donutCenter strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: #19375f;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donutCenter small {
+  color: #8796aa;
+  font-size: 8px;
+}
+
+.donutLegend,
+.categoryList,
+.recentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donutLegend {
+  display: grid;
+  gap: 10px;
+}
+
+.donutLegend li {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: #60738e;
+  font-size: 9px;
+}
+
+.donutLegend b {
+  color: #304d72;
+  font-size: 9px;
+}
+
+.cardFootnote {
+  display: block;
+  margin-top: 18px;
+  color: #8b9ab0;
+  font-size: 8px;
+  line-height: 1.6;
+}
+
+.categoryList {
+  display: grid;
+  gap: 17px;
+  margin-top: 17px;
+}
+
+.categoryTopline {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.categoryIcon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  background: #f0f4fa;
+  color: #2766c9;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.categoryName,
+.recentName {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.categoryName strong,
+.recentName strong {
+  overflow: hidden;
+  color: #29476d;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.categoryName small,
+.recentName small {
+  color: #8b9ab0;
+  font-size: 8px;
+}
+
+.categoryTopline>b {
+  color: #29476d;
+  font-size: 10px;
+  text-align: right;
+}
+
+.categoryTrack {
+  height: 6px;
+  margin: 8px 0 0 46px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #edf1f6;
+}
+
+.categoryTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.recentList {
+  margin-top: 12px;
+}
+
+.recentList li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.recentList li:last-child {
+  border-bottom: 0;
+}
+
+.recentList li>b {
+  color: #29476d;
+  font-size: 10px;
+  text-align: right;
+}
+
+.dataNote {
+  margin: 13px 2px 0;
+  color: #91a0b2;
+  font-size: 8px;
+  text-align: right;
+}
+
+.loading,
+.empty,
+.error {
+  margin-top: 16px;
+  padding: 24px;
+  border: 1px dashed #dbe5f0;
+  border-radius: 12px;
+  background: #fafcff;
+  color: #71839b;
+  font-size: 10px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.empty>span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #eaf2ff;
+  color: #1764d5;
+  font-size: 18px;
+}
+
+.empty h3 {
+  margin: 10px 0 5px;
+  color: #29476d;
+  font-size: 13px;
+}
+
+.empty p,
+.error p {
+  margin: 0;
+}
+
+.error {
+  border-style: solid;
+  border-color: #f0cdd0;
+  background: #fff8f8;
+  color: #a53c45;
+}
+
+.error button {
+  margin-top: 12px;
+  padding: 8px 13px;
+  border: 1px solid #e5b7bc;
+  border-radius: 20px;
+  background: #fff;
+  color: #9a303a;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .visualGrid,
+  .detailGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .donutSection {
+    grid-template-columns: 155px minmax(0, 1fr);
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 600px) {
+  .section {
+    padding: 17px 14px;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .periodTabs {
+    width: 100%;
+  }
+
+  .periodTabs button {
+    flex: 1;
+    padding-inline: 5px;
+  }
+
+  .limitUsage {
+    grid-template-columns: minmax(0, 1fr) 34px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .limitUsageCopy {
+    grid-column: 1 / -1;
+  }
+
+  .limitUsage progress {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .limitUsage>b {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .metrics {
+    gap: 8px;
+  }
+
+  .metric {
+    min-height: 96px;
+    padding: 12px 10px;
+  }
+
+  .metric strong {
+    font-size: 15px;
+  }
+
+  .card {
+    padding: 15px 12px;
+  }
+
+  .donutSection {
+    grid-template-columns: minmax(105px, 135px) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .donutCenter strong {
+    font-size: 10px;
+  }
+
+  .categoryTopline {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  .categoryIcon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .categoryTrack {
+    margin-left: 39px;
+  }
+
+  .chartLayout {
+    grid-template-columns: 27px minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .plot {
+    height: 190px;
+  }
+
+  .barPair {
+    gap: 2px;
+    padding: 0 1px;
+  }
+
+  .currentBar,
+  .previousBar {
+    width: 36%;
+    border-radius: 4px 4px 0 0;
+  }
+}

@@ -361,3 +361,158 @@ export async function getUserCommerceOrder(userId:string,referenceNumber:string)
   const row=await queryOne("SELECT * FROM commerce_orders WHERE user_id=$1 AND reference_number=$2",[userId,referenceNumber]);
   return row?mapCommerceOrder(row):null;
 }
+
+export type ExpenseAnalyticsPeriod = "day" | "week" | "month";
+export type ExpenseAnalyticsData = {
+  period: ExpenseAnalyticsPeriod;
+  totalAmount: number;
+  previousTotalAmount: number;
+  transactionCount: number;
+  averagePerDay: number;
+  categories: { name: string; amount: number; count: number }[];
+  chartPoints: { label: string; currentAmount: number; previousAmount: number }[];
+  recentTransactions: { id: string; itemName: string; category: string; amount: number; createdAt: string }[];
+};
+
+const expenseDateFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
+function getJakartaDateParts(date: Date) {
+  const parts = expenseDateFormatter.formatToParts(date);
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  return { year: value("year"), month: value("month"), day: value("day"), hour: value("hour") };
+}
+
+function moveCalendarDay(date: Date, amount: number) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + amount));
+}
+
+function calendarDayKey(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function jakartaMidnightUtc(date: Date) {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), -7)).toISOString();
+}
+
+function calendarDayKeyFromTimestamp(value: string) {
+  const parts = getJakartaDateParts(new Date(value));
+  return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
+}
+
+export async function getUserExpenseAnalytics(
+  userId: string,
+  period: ExpenseAnalyticsPeriod,
+): Promise<ExpenseAnalyticsData> {
+  const nowParts = getJakartaDateParts(new Date());
+  const today = new Date(Date.UTC(nowParts.year, nowParts.month - 1, nowParts.day));
+  const thisMonday = moveCalendarDay(today, -((today.getUTCDay() + 6) % 7));
+  const currentStart = period === "day"
+    ? today
+    : period === "week"
+      ? thisMonday
+      : new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+  const previousStart = period === "day"
+    ? moveCalendarDay(currentStart, -1)
+    : period === "week"
+      ? moveCalendarDay(currentStart, -7)
+      : new Date(Date.UTC(currentStart.getUTCFullYear(), currentStart.getUTCMonth() - 1, 1));
+  const currentEnd = period === "day"
+    ? moveCalendarDay(currentStart, 1)
+    : period === "week"
+      ? moveCalendarDay(currentStart, 7)
+      : new Date(Date.UTC(currentStart.getUTCFullYear(), currentStart.getUTCMonth() + 1, 1));
+  const currentStartKey = calendarDayKey(currentStart);
+  const currentEndKey = calendarDayKey(currentEnd);
+  const previousStartKey = calendarDayKey(previousStart);
+  const rows = await queryRows(`
+    SELECT orders.id, orders.item_name_snapshot AS item_name, orders.total_amount AS amount, orders.created_at,
+      CASE
+        WHEN orders.order_type = 'rental' THEN 'Hunian'
+        ELSE COALESCE(NULLIF(BTRIM(products.category), ''), 'Lainnya')
+      END AS category
+    FROM commerce_orders AS orders
+    LEFT JOIN commerce_products AS products
+      ON products.id = orders.item_id AND orders.order_type = 'product'
+    WHERE orders.user_id = $1
+      AND orders.status IN ('confirmed', 'processing', 'completed')
+      AND orders.created_at >= $2 AND orders.created_at < $3
+    ORDER BY orders.created_at DESC
+  `, [userId, jakartaMidnightUtc(previousStart), jakartaMidnightUtc(currentEnd)]);
+  const records = rows.map((row) => ({
+    id: String(row.id),
+    itemName: String(row.item_name),
+    category: String(row.category),
+    amount: Number(row.amount),
+    createdAt: String(row.created_at),
+  }));
+  const currentRecords = records.filter((record) => {
+    const key = calendarDayKeyFromTimestamp(record.createdAt);
+    return key >= currentStartKey && key < currentEndKey;
+  });
+  const previousRecords = records.filter((record) => {
+    const key = calendarDayKeyFromTimestamp(record.createdAt);
+    return key >= previousStartKey && key < currentStartKey;
+  });
+  const pointLabels = period === "day"
+    ? ["00-04", "04-08", "08-12", "12-16", "16-20", "20-24"]
+    : period === "week"
+      ? ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+      : ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4", "Minggu 5"];
+  const currentBuckets = Array.from({ length: pointLabels.length }, () => 0);
+  const previousBuckets = Array.from({ length: pointLabels.length }, () => 0);
+
+  const addToBuckets = (entries: typeof records, buckets: number[], start: Date) => {
+    for (const entry of entries) {
+      const parts = getJakartaDateParts(new Date(entry.createdAt));
+      const calendarDate = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+      const index = period === "day"
+        ? Math.floor(parts.hour / 4)
+        : period === "week"
+          ? Math.floor((calendarDate.getTime() - start.getTime()) / 86_400_000)
+          : Math.floor((parts.day - 1) / 7);
+      if (index >= 0 && index < buckets.length) buckets[index] += entry.amount;
+    }
+  };
+  addToBuckets(currentRecords, currentBuckets, currentStart);
+  addToBuckets(previousRecords, previousBuckets, previousStart);
+
+  const categoryTotals = new Map<string, { amount: number; count: number }>();
+  for (const record of currentRecords) {
+    const current = categoryTotals.get(record.category) ?? { amount: 0, count: 0 };
+    current.amount += record.amount;
+    current.count += 1;
+    categoryTotals.set(record.category, current);
+  }
+
+  const totalAmount = currentRecords.reduce((total, record) => total + record.amount, 0);
+  const previousTotalAmount = previousRecords.reduce((total, record) => total + record.amount, 0);
+  const elapsedDays = period === "day"
+    ? 1
+    : period === "week"
+      ? Math.min(7, Math.floor((today.getTime() - currentStart.getTime()) / 86_400_000) + 1)
+      : nowParts.day;
+
+  return {
+    period,
+    totalAmount,
+    previousTotalAmount,
+    transactionCount: currentRecords.length,
+    averagePerDay: totalAmount / elapsedDays,
+    categories: [...categoryTotals.entries()]
+      .map(([name, value]) => ({ name, ...value }))
+      .sort((left, right) => right.amount - left.amount),
+    chartPoints: pointLabels.map((label, index) => ({
+      label,
+      currentAmount: currentBuckets[index],
+      previousAmount: previousBuckets[index],
+    })),
+    recentTransactions: currentRecords.slice(0, 5),
+  };
+}

@@ -9,6 +9,7 @@ import { getUserInstallments } from "@/lib/installment-payments";
 import { ProfileEditor } from "./profile-editor";
 import { PayInstallmentButton } from "./pay-installment-button";
 import { PaymentStatusWatcher } from "./payment-status-watcher";
+import { ExpenseAnalytics } from "./expense-analytics";
 
 export const metadata = { title: "Dashboard nasabah — FlexiPay" };
 export const instant = false;
@@ -69,6 +70,8 @@ export default async function DashboardPage() {
         <article className="dashboard-summary-card"><span>Limit terpakai</span><strong>{money(usedLimit)}</strong><small>Akumulasi transaksi dari akun ini</small></article>
         <article className="dashboard-summary-card"><span>Tagihan terdekat</span><strong className={nextBill ? "" : "dashboard-unavailable"}>{nextBill ? money(nextBill.amount) : money(0)}</strong><small>{nextBill ? `Jatuh tempo ${dateOnly(nextBill.dueDate)}` : "Tagihan muncul setelah transaksi limit digunakan"}</small></article>
       </section>
+
+      <ExpenseAnalytics approvedLimit={approvedLimit} usedLimit={usedLimit} />
 
       <section className="dashboard-bills" aria-labelledby="dashboard-bills-title">
         <div className="dashboard-section-heading"><div><span className="dashboard-section-kicker">JADWAL PEMBAYARAN · MIDTRANS</span><h2 id="dashboard-bills-title">Tagihan & cicilan</h2></div><span className="dashboard-record-count">{monthlyBills.length} jatuh tempo bulan ini</span></div>
