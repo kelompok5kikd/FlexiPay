@@ -8,7 +8,7 @@ export default function Loading() {
       <section className="feature-hero">
         <div className="eyebrow dark-eyebrow"><span /> PILIHAN PRODUK</div>
         <h1>Memuat pilihan <em>produk…</em></h1>
-        <p role="status" aria-live="polite">Sedang menyiapkan produk dan pilihan sewa.</p>
+        <p role="status" aria-live="polite">Sedang menyiapkan produk.</p>
       </section>
       <section className="feature-body">
         <div className="feature-loading-grid" aria-hidden="true">

@@ -186,39 +186,18 @@ async function ensureCommerceSeeds() {
 }
 
 export type CatalogProduct={id:string;name:string;category:string;description:string;imageUrl:string;price:number;stock:number};
-export type RentalListing={id:string;ownerId:string;title:string;propertyType:string;description:string;addressLine:string;city:string;province:string;postalCode:string;monthlyPrice:number;imageUrl:string;ownerName:string;ownerPhone:string;whatsappNumber:string};
 function mapProduct(row:Record<string,unknown>):CatalogProduct{return{id:String(row.id),name:String(row.name),category:String(row.category),description:String(row.description),imageUrl:String(row.image_url),price:Number(row.price),stock:Number(row.stock_quantity)}}
-function mapRental(row:Record<string,unknown>):RentalListing{return{id:String(row.id),ownerId:String(row.owner_id),title:String(row.title),propertyType:String(row.property_type),description:String(row.description),addressLine:String(row.address_line),city:String(row.city),province:String(row.province),postalCode:String(row.postal_code),monthlyPrice:Number(row.monthly_price),imageUrl:String(row.image_url),ownerName:String(row.owner_name),ownerPhone:String(row.phone_number),whatsappNumber:String(row.whatsapp_number)}}
-const rentalSelect=`SELECT rental_listings.*,rental_owners.owner_name,rental_owners.phone_number,rental_owners.whatsapp_number
-  FROM rental_listings JOIN rental_owners ON rental_owners.id=rental_listings.owner_id`;
 
 export async function getCommerceCatalog(){
   await ensureCommerceSeeds();
-  const [productsResult,rentalsResult]=await Promise.all([
-    queryRows("SELECT * FROM commerce_products WHERE is_active=1 AND stock_quantity>0 ORDER BY name"),
-    queryRows(`${rentalSelect} WHERE rental_listings.is_active=1 AND rental_listings.available_from<=CURRENT_DATE
-      AND NOT EXISTS (SELECT 1 FROM commerce_orders WHERE commerce_orders.order_type='rental'
-        AND commerce_orders.item_id=rental_listings.id AND commerce_orders.status IN ('confirmed','processing')
-        AND commerce_orders.rental_start::date<=CURRENT_DATE AND commerce_orders.rental_end::date>CURRENT_DATE)
-      ORDER BY rental_listings.title`),
-  ]);
-  return { products: productsResult.map(mapProduct), rentals: rentalsResult.map(mapRental) };
+  const productsResult = await queryRows("SELECT * FROM commerce_products WHERE is_active=1 AND stock_quantity>0 ORDER BY name");
+  return { products: productsResult.map(mapProduct) };
 }
 
 export async function getCatalogProduct(id:string){
   await ensureCommerceSeeds();
   const row=await queryOne("SELECT * FROM commerce_products WHERE id=$1 AND is_active=1 AND stock_quantity>0",[id]);
   return row?mapProduct(row):null;
-}
-
-export async function getRentalListing(id:string){
-  await ensureCommerceSeeds();
-  const row=await queryOne(`${rentalSelect} WHERE rental_listings.id=$1 AND rental_listings.is_active=1
-    AND rental_listings.available_from<=CURRENT_DATE
-    AND NOT EXISTS (SELECT 1 FROM commerce_orders WHERE commerce_orders.order_type='rental'
-      AND commerce_orders.item_id=rental_listings.id AND commerce_orders.status IN ('confirmed','processing')
-      AND commerce_orders.rental_start::date<=CURRENT_DATE AND commerce_orders.rental_end::date>CURRENT_DATE)`,[id]);
-  return row?mapRental(row):null;
 }
 
 async function getAvailableCreditWith(client:DbClient,userId:string){
@@ -264,6 +243,7 @@ export async function getUserCommerceOrders(userId:string):Promise<UserCommerceO
 export type CheckoutInput={userId:string;kind:"product"|"rental";itemId:string;quantity:number;durationMonths:number|null;idempotencyKey:string;pin:string;recipient?:{name:string;phone:string;email:string;address:string;postalCode:string}};
 
 export async function submitCommerceCheckout(input:CheckoutInput){
+  if(input.kind==="rental")return{success:false as const,reason:"unavailable" as const};
   await ensureCommerceSeeds();
   try{
     return await withTransaction(async(client)=>{
