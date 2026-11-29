@@ -168,6 +168,17 @@ CREATE TABLE IF NOT EXISTS commerce_orders (
 );
 CREATE INDEX IF NOT EXISTS idx_commerce_orders_user_date ON commerce_orders(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_commerce_orders_type_date ON commerce_orders(order_type, created_at DESC);
+CREATE TABLE IF NOT EXISTS monthly_budgets (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  period_start DATE NOT NULL,
+  period_end DATE NOT NULL,
+  total_amount BIGINT NOT NULL CHECK (total_amount > 0),
+  created_at TEXT NOT NULL DEFAULT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+  updated_at TEXT NOT NULL DEFAULT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+  CHECK (period_end >= period_start),
+  UNIQUE (user_id, period_start)
+);
 CREATE TABLE IF NOT EXISTS credit_limit_ledger (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id),

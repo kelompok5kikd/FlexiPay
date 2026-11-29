@@ -10,6 +10,7 @@ import { ProfileEditor } from "./profile-editor";
 import { PayInstallmentButton } from "./pay-installment-button";
 import { PaymentStatusWatcher } from "./payment-status-watcher";
 import { ExpenseAnalytics } from "./expense-analytics";
+import { MonthlyBudget } from "./monthly-budget";
 
 export const metadata = { title: "Dashboard nasabah — FlexiPay" };
 export const instant = false;
@@ -72,6 +73,7 @@ export default async function DashboardPage() {
       </section>
 
       <ExpenseAnalytics approvedLimit={approvedLimit} usedLimit={usedLimit} />
+      <MonthlyBudget />
 
       <section className="dashboard-bills" aria-labelledby="dashboard-bills-title">
         <div className="dashboard-section-heading"><div><span className="dashboard-section-kicker">JADWAL PEMBAYARAN · MIDTRANS</span><h2 id="dashboard-bills-title">Tagihan & cicilan</h2></div><span className="dashboard-record-count">{monthlyBills.length} jatuh tempo bulan ini</span></div>
