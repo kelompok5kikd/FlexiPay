@@ -36,33 +36,10 @@ export async function createUserNotification(input: {
   else await execute(sql, values);
 }
 
-async function createSubscriptionReminders(userId: string) {
-  const subscriptions = await queryRows(`SELECT id, name, amount, next_billing_date, reminder_days_before
-    FROM user_subscriptions
-    WHERE user_id = $1 AND status = 'active' AND reminder_enabled = TRUE
-      AND next_billing_date <= CURRENT_DATE + reminder_days_before
-    ORDER BY next_billing_date ASC`,
-  [userId]);
-
-  await Promise.all(subscriptions.map((subscription) => {
-    const dueDate = String(subscription.next_billing_date).slice(0, 10);
-    const amount = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })
-      .format(Number(subscription.amount));
-    return createUserNotification({
-      userId,
-      type: "subscription_reminder",
-      title: "Pengingat pembayaran langganan",
-      body: `${String(subscription.name)} sebesar ${amount} jatuh tempo pada ${dueDate}.`,
-      relatedEntityId: String(subscription.id),
-      dedupeKey: `subscription:${String(subscription.id)}:${dueDate}`,
-    });
-  }));
-}
-
 export async function listUserNotifications(userId: string): Promise<UserNotification[]> {
-  await createSubscriptionReminders(userId);
   const rows = await queryRows(`SELECT id, type, title, body, related_entity_id, read_at, created_at
-    FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100`,
+    FROM notifications WHERE user_id = $1 AND type <> 'subscription_reminder'
+    ORDER BY created_at DESC LIMIT 100`,
   [userId]);
   return rows.map((row) => ({
     id: String(row.id),

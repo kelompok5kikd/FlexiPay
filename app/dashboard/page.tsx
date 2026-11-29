@@ -13,7 +13,6 @@ import { ExpenseAnalytics } from "./expense-analytics";
 import { MonthlyBudget } from "./monthly-budget";
 import { TransactionHistory } from "./transaction-history";
 import { NotificationCenter } from "./notification-center";
-import { SubscriptionReminders } from "./subscription-reminders";
 
 export const metadata = { title: "Dashboard nasabah — FlexiPay" };
 export const instant = false;
@@ -72,7 +71,6 @@ export default async function DashboardPage() {
       <ExpenseAnalytics approvedLimit={approvedLimit} usedLimit={usedLimit} />
       <MonthlyBudget />
       <NotificationCenter />
-      <SubscriptionReminders />
 
       <section className="dashboard-bills" id="dashboard-bills" aria-labelledby="dashboard-bills-title">
         <div className="dashboard-section-heading"><div><span className="dashboard-section-kicker">JADWAL PEMBAYARAN · MIDTRANS</span><h2 id="dashboard-bills-title">Tagihan & cicilan</h2></div><span className="dashboard-record-count">{monthlyBills.length} jatuh tempo bulan ini</span></div>

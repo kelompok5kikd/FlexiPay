@@ -292,20 +292,6 @@ CREATE TABLE IF NOT EXISTS notifications (
   UNIQUE (user_id, dedupe_key)
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
-CREATE TABLE IF NOT EXISTS user_subscriptions (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  name TEXT NOT NULL,
-  amount BIGINT NOT NULL CHECK (amount > 0),
-  billing_cycle TEXT NOT NULL CHECK (billing_cycle IN ('weekly','monthly','yearly')),
-  next_billing_date DATE NOT NULL,
-  reminder_days_before INTEGER NOT NULL DEFAULT 3 CHECK (reminder_days_before BETWEEN 0 AND 30),
-  reminder_enabled BOOLEAN NOT NULL DEFAULT TRUE,
-  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
-  created_at TEXT NOT NULL DEFAULT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-  updated_at TEXT NOT NULL DEFAULT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
-);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_user_due ON user_subscriptions(user_id, status, next_billing_date);
 CREATE INDEX IF NOT EXISTS idx_installment_payments_installment ON installment_payments(installment_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_installment_single_open_payment ON installment_payments(installment_id) WHERE status IN ('creating','pending');
 `;
