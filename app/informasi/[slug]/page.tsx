@@ -6,6 +6,7 @@ import { getAvailableCredit } from "@/lib/commerce-db";
 import { SiteHeader } from "../../site-header";
 import { SiteFooter } from "../../site-footer";
 import { informationLinks, siteInformation } from "../../site-information";
+import { AboutTeam } from "../about-team";
 
 export const instant = false;
 
@@ -56,6 +57,7 @@ export default async function InformationPage({ params }: { params: Promise<{ sl
           <h2>{section.heading}</h2>
           {section.paragraphs?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           {section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+          {section.team && <AboutTeam />}
         </section>)}
         {slug === "about-us" && <section className="information-section"><h2>Hubungi Kami</h2><p>Jika memiliki pertanyaan, masukan, atau membutuhkan informasi lebih lanjut mengenai FlexiPay, silakan hubungi kami melalui <a href="mailto:support@flexipay.id">support@flexipay.id</a>.</p><p>Jam Layanan: Senin–Jumat, pukul 09.00–17.00 WIB.</p></section>}
       </article>
