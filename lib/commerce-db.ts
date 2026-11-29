@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { verifyUserPin } from "@/lib/auth-db";
 import { decryptPrivateRecord, encryptPrivateRecord } from "@/lib/credit-applications";
+import { createUserNotification } from "@/lib/notifications";
 import { queryOne, queryRows, withTransaction, type DbClient } from "@/lib/postgres";
 
 const products=[
@@ -235,8 +236,36 @@ export async function getAdminCommerceOrders():Promise<AdminCommerceOrder[]>{
   return rows.map((row)=>({...mapCommerceOrder(row),userId:String(row.user_id),userEmail:String(row.user_email),fullName:String(row.full_name)}));
 }
 
-export async function getUserCommerceOrders(userId:string):Promise<UserCommerceOrder[]>{
-  const rows=await queryRows("SELECT * FROM commerce_orders WHERE user_id=$1 ORDER BY created_at DESC",[userId]);
+export type UserCommerceOrderFilters = {
+  fromDate?: string;
+  toDate?: string;
+  orderType?: "product" | "rental";
+  status?: "confirmed" | "processing" | "completed" | "cancelled";
+};
+
+export async function getUserCommerceOrders(
+  userId:string,
+  filters:UserCommerceOrderFilters = {},
+):Promise<UserCommerceOrder[]>{
+  const conditions=["user_id=$1"];
+  const values:unknown[]=[userId];
+  if(filters.fromDate){
+    values.push(`${filters.fromDate}T00:00:00.000Z`);
+    conditions.push(`created_at >= $${values.length}`);
+  }
+  if(filters.toDate){
+    values.push(`${filters.toDate}T23:59:59.999Z`);
+    conditions.push(`created_at <= $${values.length}`);
+  }
+  if(filters.orderType){
+    values.push(filters.orderType);
+    conditions.push(`order_type = $${values.length}`);
+  }
+  if(filters.status){
+    values.push(filters.status);
+    conditions.push(`status = $${values.length}`);
+  }
+  const rows=await queryRows(`SELECT * FROM commerce_orders WHERE ${conditions.join(" AND ")} ORDER BY created_at DESC`,values);
   return rows.map(mapCommerceOrder);
 }
 
@@ -326,6 +355,14 @@ export async function submitCommerceCheckout(input:CheckoutInput){
         (id,user_id,order_id,entry_type,amount,direction,balance_after,reference_number)
         VALUES($1,$2,$3,$4,$5,'debit',$6,$7)`,
       [randomUUID(),input.userId,id,input.kind==="product"?"purchase":"rental",total,balanceAfter,reference]);
+      await createUserNotification({
+        userId:input.userId,
+        type:"commerce_order_confirmed",
+        title:"Transaksi terkonfirmasi",
+        body:`Transaksi ${name} sebesar ${new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(total)} telah dikonfirmasi. Referensi ${reference}.`,
+        relatedEntityId:id,
+        dedupeKey:`commerce_order:${reference}`,
+      },client);
       return{success:true as const,referenceNumber:reference,totalAmount:total,availableLimit:balanceAfter,
         whatsappNumber:ownerSnapshot?String(ownerSnapshot.whatsappNumber):null};
     });

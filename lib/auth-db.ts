@@ -1,6 +1,7 @@
 import "server-only";
-import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { execute, queryOne, withTransaction } from "@/lib/postgres";
+import { createUserNotification } from "@/lib/notifications";
 
 const pinChangeMaxAttempts = 5;
 const pinChangeWindowMs = 15 * 60 * 1000;
@@ -37,22 +38,26 @@ function isUniqueViolation(error: unknown): error is { code: string; constraint:
     && error.code === "23505" && typeof error.constraint === "string";
 }
 
-export async function registerUser(input: { fullName: string; email: string; phone: string; pin: string }) {
+const verificationCode = () => String(randomInt(0, 1_000_000)).padStart(6, "0");
+
+export async function beginUserRegistration(input: { fullName: string; email: string; phone: string; pin: string }) {
   const id = randomUUID();
   const fullName = input.fullName.trim();
+  const code = verificationCode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
   try {
     await withTransaction(async (client) => {
       await client.query(
-        "INSERT INTO users (id, full_name, email, phone, pin_hash) VALUES ($1, $2, $3, $4, $5)",
+        "INSERT INTO users (id, full_name, email, phone, pin_hash, account_status) VALUES ($1, $2, $3, $4, $5, 'pending_verification')",
         [id, fullName, normalizeEmail(input.email), input.phone.trim(), hashPin(input.pin)],
       );
       await client.query("INSERT INTO user_profiles (user_id, full_name) VALUES ($1, $2)", [id, fullName]);
       await client.query(
-        "INSERT INTO registration_events (id, user_id, event_type) VALUES ($1, $2, 'account_created')",
-        [randomUUID(), id],
+        "INSERT INTO phone_otp_challenges (id, user_id, phone, otp_hash, expires_at) VALUES ($1, $2, $3, $4, $5)",
+        [randomUUID(), id, input.phone.trim(), hashPin(code), expiresAt],
       );
     });
-    return { success: true as const };
+    return { success: true as const, userId: id, notificationCode: code, expiresAt };
   } catch (error) {
     if (isUniqueViolation(error)) {
       if (error.constraint === "users_email_lower_unique") return { success: false as const, reason: "email" as const };
@@ -60,6 +65,144 @@ export async function registerUser(input: { fullName: string; email: string; pho
     }
     throw error;
   }
+}
+
+export async function resendUserRegistrationOtp(email: string, phone: string) {
+  return withTransaction(async (client) => {
+    const userResult = await client.query(
+      "SELECT id, phone FROM users WHERE email = $1 AND phone = $2 AND account_status = 'pending_verification' FOR UPDATE",
+      [normalizeEmail(email), phone.trim()],
+    );
+    const user = userResult.rows[0];
+    if (!user) return { success: false as const, reason: "unavailable" as const };
+
+    const latestResult = await client.query(
+      "SELECT created_at FROM phone_otp_challenges WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1",
+      [user.id],
+    );
+    const lastSentAt = latestResult.rows[0]?.created_at ? Date.parse(String(latestResult.rows[0].created_at)) : 0;
+    if (lastSentAt && Date.now() - lastSentAt < 30_000) {
+      return { success: false as const, reason: "cooldown" as const, retryAfterSeconds: Math.ceil((30_000 - (Date.now() - lastSentAt)) / 1000) };
+    }
+
+    const code = verificationCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    await client.query(
+      "UPDATE phone_otp_challenges SET expires_at = $1 WHERE user_id = $2 AND verified_at IS NULL",
+      [new Date().toISOString(), user.id],
+    );
+    await client.query(
+      "INSERT INTO phone_otp_challenges (id, user_id, phone, otp_hash, expires_at) VALUES ($1, $2, $3, $4, $5)",
+      [randomUUID(), user.id, String(user.phone), hashPin(code), expiresAt],
+    );
+    return { success: true as const, userId: String(user.id), notificationCode: code, expiresAt };
+  });
+}
+
+export async function verifyUserPhoneOtp(userId: string, code: string) {
+  return withTransaction(async (client) => {
+    const challengeResult = await client.query(
+      `SELECT id, otp_hash, expires_at, attempt_count FROM phone_otp_challenges
+       WHERE user_id = $1 AND verified_at IS NULL ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+      [userId],
+    );
+    const challenge = challengeResult.rows[0];
+    if (!challenge || Date.parse(String(challenge.expires_at)) <= Date.now()) {
+      return { success: false as const, reason: "expired" as const };
+    }
+    if (Number(challenge.attempt_count) >= 5) return { success: false as const, reason: "locked" as const };
+    if (!pinMatches(code, String(challenge.otp_hash))) {
+      await client.query("UPDATE phone_otp_challenges SET attempt_count = attempt_count + 1 WHERE id = $1", [challenge.id]);
+      return { success: false as const, reason: "invalid" as const };
+    }
+
+    const now = new Date().toISOString();
+    await client.query("UPDATE phone_otp_challenges SET verified_at = $1 WHERE id = $2", [now, challenge.id]);
+    await client.query(
+      "UPDATE phone_otp_challenges SET expires_at = $1 WHERE user_id = $2 AND id <> $3 AND verified_at IS NULL",
+      [now, userId, challenge.id],
+    );
+    const activated = await client.query(
+      "UPDATE users SET account_status = 'active' WHERE id = $1 AND account_status = 'pending_verification'",
+      [userId],
+    );
+    if (activated.rowCount !== 1) return { success: false as const, reason: "unavailable" as const };
+    await client.query(
+      "INSERT INTO registration_events (id, user_id, event_type) VALUES ($1, $2, 'account_created')",
+      [randomUUID(), userId],
+    );
+    await createUserNotification({
+      userId,
+      type: "account",
+      title: "Akun FlexiPay aktif",
+      body: "Nomor HP berhasil diverifikasi dan akunmu sudah siap digunakan.",
+      dedupeKey: `account-created:${userId}`,
+    }, client);
+    return { success: true as const };
+  });
+}
+
+export async function requestPinReset(email: string) {
+  const code = verificationCode();
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+  const normalizedEmail = normalizeEmail(email);
+  await withTransaction(async (client) => {
+    const userResult = await client.query("SELECT id FROM users WHERE email = $1 AND account_status = 'active' FOR UPDATE", [normalizedEmail]);
+    const user = userResult.rows[0];
+    if (!user) return;
+    const now = new Date().toISOString();
+    await client.query(
+      "UPDATE pin_reset_challenges SET used_at = $1 WHERE user_id = $2 AND used_at IS NULL",
+      [now, user.id],
+    );
+    await client.query(
+      "INSERT INTO pin_reset_challenges (id, user_id, otp_hash, expires_at) VALUES ($1, $2, $3, $4)",
+      [randomUUID(), user.id, hashPin(code), expiresAt],
+    );
+  });
+  return { notificationCode: code, expiresAt };
+}
+
+export async function resetUserPin(email: string, code: string, newPin: string) {
+  return withTransaction(async (client) => {
+    const userResult = await client.query(
+      "SELECT id FROM users WHERE email = $1 AND account_status = 'active' FOR UPDATE",
+      [normalizeEmail(email)],
+    );
+    const user = userResult.rows[0];
+    if (!user) return { success: false as const, reason: "invalid" as const };
+
+    const challengeResult = await client.query(
+      `SELECT id, otp_hash, expires_at, attempt_count FROM pin_reset_challenges
+       WHERE user_id = $1 AND used_at IS NULL ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+      [user.id],
+    );
+    const challenge = challengeResult.rows[0];
+    if (!challenge || Date.parse(String(challenge.expires_at)) <= Date.now()) {
+      return { success: false as const, reason: "expired" as const };
+    }
+    if (Number(challenge.attempt_count) >= 5) return { success: false as const, reason: "locked" as const };
+    if (!pinMatches(code, String(challenge.otp_hash))) {
+      await client.query("UPDATE pin_reset_challenges SET attempt_count = attempt_count + 1 WHERE id = $1", [challenge.id]);
+      return { success: false as const, reason: "invalid" as const };
+    }
+
+    const now = new Date().toISOString();
+    await client.query("UPDATE users SET pin_hash = $1 WHERE id = $2", [hashPin(newPin), user.id]);
+    await client.query("UPDATE pin_reset_challenges SET used_at = $1 WHERE id = $2", [now, challenge.id]);
+    await client.query(
+      "UPDATE user_sessions SET revoked_at = $1 WHERE user_id = $2 AND revoked_at IS NULL",
+      [now, user.id],
+    );
+    await createUserNotification({
+      userId: String(user.id),
+      type: "account",
+      title: "PIN akun diperbarui",
+      body: "PIN berhasil diperbarui. Semua sesi aktif sebelumnya sudah dikeluarkan.",
+      dedupeKey: `pin-reset:${String(challenge.id)}`,
+    }, client);
+    return { success: true as const };
+  });
 }
 
 export async function verifyUserPin(userId: string, pin: string) {

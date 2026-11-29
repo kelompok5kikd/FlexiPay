@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { execute, queryOne, withTransaction } from "@/lib/postgres";
 import { calculateInstallmentTerms } from "@/lib/credit-calculator";
+import { createUserNotification } from "@/lib/notifications";
 
 function dateInJakarta(date: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -135,7 +136,8 @@ export async function updateMidtransPayment(input: {
   const allowed = new Set(["pending", "settlement", "capture", "expire", "cancel", "deny", "failure", "refund"]);
   if (!allowed.has(input.status)) return false;
   return withTransaction(async (client) => {
-    const result = await client.query(`SELECT installment_payments.*,installments.status AS installment_status
+    const result = await client.query(`SELECT installment_payments.*,installments.status AS installment_status,
+        installments.user_id,installments.installment_no
       FROM installment_payments JOIN installments ON installments.id = installment_payments.installment_id
       WHERE order_id = $1 FOR UPDATE OF installment_payments, installments`, [input.orderId]);
     const payment = result.rows[0];
@@ -150,6 +152,18 @@ export async function updateMidtransPayment(input: {
       await client.query(`UPDATE installment_payments SET status='cancel',updated_at=$1
         WHERE installment_id=$2 AND order_id != $3 AND status IN ('creating','pending')`,
       [now, payment.installment_id, input.orderId]);
+    }
+    if (isPaid || input.status === "expire" || input.status === "deny" || input.status === "failure") {
+      await createUserNotification({
+        userId: String(payment.user_id),
+        type: "installment_payment",
+        title: isPaid ? "Pembayaran cicilan berhasil" : "Pembayaran cicilan belum berhasil",
+        body: isPaid
+          ? `Cicilan ke-${payment.installment_no} sudah dibayar.`
+          : `Pembayaran cicilan ke-${payment.installment_no} berstatus ${input.status}. Kamu dapat mencoba membayar kembali.`,
+        relatedEntityId: String(payment.installment_id),
+        dedupeKey: `installment-payment:${input.orderId}:${input.status}`,
+      }, client);
     }
     return true;
   });

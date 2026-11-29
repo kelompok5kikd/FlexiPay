@@ -39,7 +39,7 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
         <div className="auth-logo"><img src="/flexipay-logo.png" alt="FlexiPay" /></div>
         <div className="auth-eyebrow"><span/> WELCOME TO FLEXIPAY</div>
         <h1 id="auth-modal-title">{mode === "login" ? "Selamat datang kembali" : "Buat akun FlexiPay"}</h1>
-        <p className="auth-intro">{mode === "login" ? "Masuk menggunakan email dan PIN FlexiPay." : "Lengkapi data untuk membuat akun FlexiPay."}</p>
+        <p className="auth-intro">{mode === "login" ? "Masuk menggunakan email dan PIN FlexiPay." : "Lengkapi data, lalu verifikasi nomor HP untuk membuat akun."}</p>
         {registered && <p className="auth-success" role="status">Registrasi berhasil. Silakan masuk dengan email dan PIN Anda.</p>}
         {mode === "login" ? <LoginForm onSuccess={() => setMode(null)} /> : <RegisterForm onSuccess={() => { setMode("login"); setRegistered(true); }} />}
         <div className="auth-switch">{mode === "login" ? "Belum punya akun?" : "Sudah punya akun?"} <button type="button" onClick={() => { setRegistered(false); setMode(mode === "login" ? "register" : "login"); }}>{mode === "login" ? "Buat akun" : "Masuk"}</button></div>

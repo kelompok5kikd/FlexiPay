@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { SiteHeader } from "../site-header";
 import { getCurrentUser } from "@/lib/current-user";
-import { getAvailableCredit, getUserCommerceOrders } from "@/lib/commerce-db";
+import { getAvailableCredit } from "@/lib/commerce-db";
 import { getApprovedLimitForUser, getCreditApplicationForUser } from "@/lib/credit-applications";
 import { getUserInstallments } from "@/lib/installment-payments";
 import { ProfileEditor } from "./profile-editor";
@@ -11,6 +11,9 @@ import { PayInstallmentButton } from "./pay-installment-button";
 import { PaymentStatusWatcher } from "./payment-status-watcher";
 import { ExpenseAnalytics } from "./expense-analytics";
 import { MonthlyBudget } from "./monthly-budget";
+import { TransactionHistory } from "./transaction-history";
+import { NotificationCenter } from "./notification-center";
+import { SubscriptionReminders } from "./subscription-reminders";
 
 export const metadata = { title: "Dashboard nasabah — FlexiPay" };
 export const instant = false;
@@ -19,17 +22,9 @@ const money = (value: number) => new Intl.NumberFormat("id-ID", {
   style: "currency", currency: "IDR", maximumFractionDigits: 0,
 }).format(value);
 
-const dateTime = (value: string) => new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta",
-}).format(new Date(value));
-
 const dateOnly = (value: string) => new Intl.DateTimeFormat("id-ID", {
   dateStyle: "long", timeZone: "Asia/Jakarta",
 }).format(new Date(`${value}T00:00:00.000Z`));
-
-const statusLabels: Record<string, string> = {
-  confirmed: "Terkonfirmasi", processing: "Diproses", completed: "Selesai", cancelled: "Dibatalkan",
-};
 
 const applicationLabels: Record<string, string> = {
   submitted: "Menunggu review", in_review: "Dalam peninjauan", needs_revision: "Perlu perbaikan",
@@ -41,11 +36,10 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent("/dashboard")}`);
 
-  const [approvedLimit, availableLimit, application, orders, bills] = await Promise.all([
+  const [approvedLimit, availableLimit, application, bills] = await Promise.all([
     getApprovedLimitForUser(user.id),
     getAvailableCredit(user.id),
     getCreditApplicationForUser(user.id),
-    getUserCommerceOrders(user.id),
     getUserInstallments(user.id),
   ]);
   const usedLimit = Math.max(0, approvedLimit - availableLimit);
@@ -62,7 +56,10 @@ export default async function DashboardPage() {
     <div className="customer-dashboard-content">
       <div className="customer-dashboard-heading">
         <div><span className="dashboard-label"><i /> FLEXIPAY · DASHBOARD NASABAH</span><h1>Halo, {user.fullName.split(/\s+/)[0]}.</h1><p>Pantau limit dan aktivitas akun FlexiPay kamu dari satu tempat.</p></div>
-        <Link className="dashboard-profile-link" href="#profil">Profil saya <span>↓</span></Link>
+        <div className="dashboard-heading-actions">
+          <Link className="dashboard-profile-link" href="/pengaduan">Pusat pengaduan <span>↗</span></Link>
+          <Link className="dashboard-profile-link" href="#profil">Profil saya <span>↓</span></Link>
+        </div>
       </div>
 
       <section className="dashboard-summary-grid" aria-label="Ringkasan akun">
@@ -74,8 +71,10 @@ export default async function DashboardPage() {
 
       <ExpenseAnalytics approvedLimit={approvedLimit} usedLimit={usedLimit} />
       <MonthlyBudget />
+      <NotificationCenter />
+      <SubscriptionReminders />
 
-      <section className="dashboard-bills" aria-labelledby="dashboard-bills-title">
+      <section className="dashboard-bills" id="dashboard-bills" aria-labelledby="dashboard-bills-title">
         <div className="dashboard-section-heading"><div><span className="dashboard-section-kicker">JADWAL PEMBAYARAN · MIDTRANS</span><h2 id="dashboard-bills-title">Tagihan & cicilan</h2></div><span className="dashboard-record-count">{monthlyBills.length} jatuh tempo bulan ini</span></div>
         <p className="dashboard-bills-note">Satu cicilan ditagih per bulan sebesar angsuran yang disetujui admin, tanpa dipisah berdasarkan barang. Jatuh tempo pertama satu bulan setelah penggunaan limit pertama.</p>
         {bills.length ? <div className="dashboard-bill-list">{bills.map((bill) => {
@@ -100,15 +99,7 @@ export default async function DashboardPage() {
         <Link href="/pengajuan-kredit">Lihat pengajuan <span>→</span></Link>
       </section>}
 
-      <section className="dashboard-history" aria-labelledby="dashboard-history-title">
-        <div className="dashboard-section-heading"><div><span className="dashboard-section-kicker">AKTIVITAS AKUN</span><h2 id="dashboard-history-title">Riwayat transaksi</h2></div><span className="dashboard-record-count">{orders.length} transaksi</span></div>
-        {orders.length ? <div className="dashboard-order-list">{orders.map((order) => <Link className="dashboard-order-row" href={`/transaksi/${encodeURIComponent(order.referenceNumber)}`} key={order.id}>
-          <span className={`dashboard-order-icon ${order.orderType === "rental" ? "rental" : "product"}`} aria-hidden="true">{order.orderType === "rental" ? "⌂" : "▧"}</span>
-          <span className="dashboard-order-main"><strong>{order.itemName}</strong><small>{order.referenceNumber} · {dateTime(order.createdAt)}</small></span>
-          <span className="dashboard-order-meta"><b>{money(order.totalAmount)}</b><small>{statusLabels[order.status] ?? order.status}</small></span>
-          <span className="dashboard-order-arrow" aria-hidden="true">→</span>
-        </Link>)}</div> : <div className="dashboard-empty"><span>↗</span><h3>Belum ada transaksi</h3><p>Transaksi FlexiPay yang berhasil akan muncul di sini beserta waktu, nominal, dan detailnya.</p><Link href="/produk">Jelajahi katalog <span>→</span></Link></div>}
-      </section>
+      <TransactionHistory />
 
       <ProfileEditor fullName={user.fullName} email={user.email} phone={user.phone} createdAt={user.createdAt} avatarUrl={user.avatarUrl} />
       <p className="dashboard-demo-note">Jadwal cicilan dibuat berdasarkan limit yang disetujui dan penggunaan limit pertama.</p>

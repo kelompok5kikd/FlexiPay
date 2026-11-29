@@ -1,0 +1,25 @@
+.section{margin-top:20px;padding:22px 24px;border:1px solid #e2eaf4;border-radius:15px;background:#fff;box-shadow:0 7px 22px #17335507}
+.heading>div>span{color:#6f88a7;font-size:8px;font-weight:800;letter-spacing:1.5px}
+.heading h2{margin:6px 0 5px;color:#19375f;font-size:20px}
+.heading p{margin:0;color:#788aa4;font-size:10px}
+.list{display:grid;gap:8px;margin:16px 0;padding:0;list-style:none}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;border:1px solid #e8eef5;border-radius:11px}
+.list li>div:first-child{display:grid;gap:5px}
+.list strong{color:#29476d;font-size:11px}
+.list span{color:#426184;font-size:10px}
+.list small{color:#8b9ab0;font-size:9px}
+.actions,.formActions{display:flex;gap:7px}
+.actions button,.formActions button{border:0;border-radius:18px;background:#e8f0fc;color:#155bc8;padding:8px 12px;font-size:9px;font-weight:700;cursor:pointer}
+.empty{margin:15px 0 0;padding:20px;border:1px dashed #dbe5f0;border-radius:10px;color:#8392a7;text-align:center;font-size:10px}
+.form{display:grid;gap:12px;margin-top:17px;padding:16px;border:1px solid #e8eef5;border-radius:12px;background:#fafcff}
+.form h3{margin:0;color:#29476d;font-size:12px}
+.form label{display:grid;gap:6px;color:#486280;font-size:9px;font-weight:700}
+.form input:not([type=checkbox]),.form select{min-width:0;width:100%;height:39px;border:1px solid #dbe4ef;border-radius:8px;background:#fff;padding:0 10px;color:#263f5e;font:inherit}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.form .checkbox{display:flex;align-items:center;gap:7px;font-weight:500}
+.checkbox input{accent-color:#0959f8}
+.formActions button:first-child{background:#0959f8;color:#fff}
+.error{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px;border:1px solid #f0cdd2;border-radius:10px;background:#fff7f8;color:#a52e3f}
+.error p{margin:0;font-size:10px}
+.error button{border:0;border-radius:18px;background:#f6dce0;color:#a52e3f;padding:7px 11px;font-size:9px;font-weight:700;cursor:pointer}
+@media(max-width:600px){.section{padding:17px 14px}.heading h2{font-size:17px}.list li{align-items:flex-start;flex-direction:column}.formGrid{grid-template-columns:1fr}}
