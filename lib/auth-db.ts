@@ -2,6 +2,10 @@ import "server-only";
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { execute, queryOne, withTransaction } from "@/lib/postgres";
 
+const pinChangeMaxAttempts = 5;
+const pinChangeWindowMs = 15 * 60 * 1000;
+const pinChangeLockMs = 15 * 60 * 1000;
+
 export type AuthUser = {
   id: string;
   fullName: string;
@@ -61,6 +65,62 @@ export async function registerUser(input: { fullName: string; email: string; pho
 export async function verifyUserPin(userId: string, pin: string) {
   const row = await queryOne("SELECT pin_hash, account_status FROM users WHERE id = $1", [userId]);
   return Boolean(row && row.account_status === "active" && row.pin_hash && pinMatches(pin, String(row.pin_hash)));
+}
+
+export async function changeUserTransactionPin(userId: string, currentPin: string, newPin: string) {
+  return withTransaction(async (client) => {
+    const userResult = await client.query("SELECT pin_hash, account_status FROM users WHERE id = $1 FOR UPDATE", [userId]);
+    const user = userResult.rows[0];
+    if (!user || user.account_status !== "active" || !user.pin_hash) {
+      return { success: false as const, reason: "account_unavailable" as const };
+    }
+
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const settingsResult = await client.query(
+      "SELECT failed_pin_attempts, attempt_window_started_at, locked_until FROM user_security_settings WHERE user_id = $1",
+      [userId],
+    );
+    const settings = settingsResult.rows[0];
+    const lockedUntil = settings?.locked_until ? Date.parse(String(settings.locked_until)) : 0;
+    if (lockedUntil > now) {
+      return { success: false as const, reason: "locked" as const, retryAfterSeconds: Math.ceil((lockedUntil - now) / 1000) };
+    }
+
+    const windowStartedAt = settings?.attempt_window_started_at ? Date.parse(String(settings.attempt_window_started_at)) : 0;
+    const withinWindow = windowStartedAt > 0 && now - windowStartedAt < pinChangeWindowMs;
+    const previousAttempts = withinWindow ? Number(settings?.failed_pin_attempts ?? 0) : 0;
+
+    if (!pinMatches(currentPin, String(user.pin_hash))) {
+      const failedAttempts = previousAttempts + 1;
+      const nextWindowStart = withinWindow ? String(settings?.attempt_window_started_at) : nowIso;
+      const nextLockedUntil = failedAttempts >= pinChangeMaxAttempts ? new Date(now + pinChangeLockMs).toISOString() : null;
+      await client.query(`INSERT INTO user_security_settings (user_id, failed_pin_attempts, attempt_window_started_at, locked_until)
+        VALUES ($1, $2, $3, $4)
+        ON CONFLICT(user_id) DO UPDATE SET failed_pin_attempts=EXCLUDED.failed_pin_attempts,
+          attempt_window_started_at=EXCLUDED.attempt_window_started_at, locked_until=EXCLUDED.locked_until`,
+      [userId, failedAttempts, nextWindowStart, nextLockedUntil]);
+      await client.query(
+        "INSERT INTO security_audit_logs (id, user_id, event_type, occurred_at) VALUES ($1, $2, 'transaction_pin_change_failed', $3)",
+        [randomUUID(), userId, nowIso],
+      );
+      return nextLockedUntil
+        ? { success: false as const, reason: "locked" as const, retryAfterSeconds: pinChangeLockMs / 1000 }
+        : { success: false as const, reason: "invalid_current_pin" as const };
+    }
+
+    await client.query("UPDATE users SET pin_hash = $1 WHERE id = $2", [hashPin(newPin), userId]);
+    await client.query(`INSERT INTO user_security_settings (user_id, pin_updated_at, failed_pin_attempts, attempt_window_started_at, locked_until)
+      VALUES ($1, $2, 0, NULL, NULL)
+      ON CONFLICT(user_id) DO UPDATE SET pin_updated_at=EXCLUDED.pin_updated_at,
+        failed_pin_attempts=0, attempt_window_started_at=NULL, locked_until=NULL`,
+    [userId, nowIso]);
+    await client.query(
+      "INSERT INTO security_audit_logs (id, user_id, event_type, occurred_at) VALUES ($1, $2, 'transaction_pin_changed', $3)",
+      [randomUUID(), userId, nowIso],
+    );
+    return { success: true as const };
+  });
 }
 
 export async function createSession(email: string, pin: string) {

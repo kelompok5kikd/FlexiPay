@@ -185,6 +185,20 @@ CREATE TABLE IF NOT EXISTS transaction_pin_attempts (
   failed_count INTEGER NOT NULL DEFAULT 0,
   window_started_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS user_security_settings (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  pin_updated_at TEXT,
+  failed_pin_attempts INTEGER NOT NULL DEFAULT 0 CHECK (failed_pin_attempts >= 0),
+  attempt_window_started_at TEXT,
+  locked_until TEXT
+);
+CREATE TABLE IF NOT EXISTS security_audit_logs (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  event_type TEXT NOT NULL CHECK (event_type IN ('transaction_pin_changed','transaction_pin_change_failed')),
+  occurred_at TEXT NOT NULL DEFAULT to_char(clock_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
+);
+CREATE INDEX IF NOT EXISTS security_audit_logs_user_time_idx ON security_audit_logs(user_id, occurred_at);
 CREATE TABLE IF NOT EXISTS installments (
   id TEXT PRIMARY KEY,
   application_id TEXT NOT NULL REFERENCES credit_applications(id) ON DELETE CASCADE,
