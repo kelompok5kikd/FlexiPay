@@ -11,7 +11,7 @@ function isExpenseAnalyticsPeriod(value: string | null): value is ExpenseAnalyti
 
 export async function GET(request: Request) {
   const session = await cookies();
-  const user = await getUserForSession(session.get("flexipay_session")?.value);
+  const user = getUserForSession(session.get("flexipay_session")?.value);
   if (!user) {
     return NextResponse.json({ error: "Silakan login untuk melihat analisis pengeluaran." }, { status: 401, headers: privateNoStore });
   }
@@ -22,8 +22,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const analytics = await getUserExpenseAnalytics(user.id, period);
-    return NextResponse.json({ analytics }, { headers: privateNoStore });
+    return NextResponse.json({ analytics: getUserExpenseAnalytics(user.id, period) }, { headers: privateNoStore });
   } catch (error) {
     console.error("Gagal memuat analisis pengeluaran nasabah.", error);
     return NextResponse.json({ error: "Analisis pengeluaran belum dapat dimuat. Silakan coba lagi." }, { status: 500, headers: privateNoStore });

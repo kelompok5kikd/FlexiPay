@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Konfirmasi PIN baru tidak cocok." }, { status: 400, headers: noStoreHeaders });
     }
 
-    const result = await changeUserTransactionPin(user.id, input.currentPin, input.newPin);
+    const result = changeUserTransactionPin(user.id, input.currentPin, input.newPin);
     if (result.success) {
       return NextResponse.json({ message: "PIN transaksi berhasil diubah." }, { headers: noStoreHeaders });
     }
