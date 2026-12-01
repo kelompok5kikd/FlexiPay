@@ -1,0 +1,523 @@
+.journey {
+  display: grid;
+  grid-template-columns: minmax(230px, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(20px, 4vw, 48px);
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  align-items: start;
+}
+
+@keyframes color-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-9px) scale(1.08); }
+}
+
+.stepList {
+  display: grid;
+  gap: 10px;
+}
+
+.stepButton {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 13px;
+  min-height: 82px;
+  padding: 13px 15px;
+  border: 1px solid #e1e9f3;
+  border-radius: 14px;
+  background: #fff;
+  color: #233e63;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.stepButton:hover {
+  transform: translateY(-2px);
+  border-color: #b7ccef;
+}
+
+.stepButton[data-active="true"] {
+  border-color: var(--step-accent, #7da8f4);
+  background: linear-gradient(110deg, var(--step-soft, #f1f6ff), #fff 82%);
+  box-shadow: 0 10px 24px rgb(22 77 156 / 8%);
+}
+
+.stepButton[data-active="true"][data-step="account"] {
+  --step-accent: #9253e9;
+  --step-soft: #f4eaff;
+}
+
+.stepButton[data-active="true"][data-step="review"] {
+  --step-accent: #25a66a;
+  --step-soft: #e6f9ed;
+}
+
+.stepButton[data-active="true"][data-step="shopping"] {
+  --step-accent: #ec7a36;
+  --step-soft: #fff0e3;
+}
+
+.stepButton[data-active="true"][data-step="payment"] {
+  --step-accent: #1689b8;
+  --step-soft: #e4f6ff;
+}
+
+.stepButton:focus-visible,
+.nextButton:focus-visible {
+  outline: 3px solid rgb(9 89 248 / 34%);
+  outline-offset: 3px;
+}
+
+.stepNumber {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: #eef4ff;
+  color: #2564bd;
+  font-size: 13px;
+  font-weight: 850;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.stepButton[data-active="true"] .stepNumber {
+  background: var(--step-accent, #0959f8);
+  color: #fff;
+}
+
+.stepText {
+  display: grid;
+  gap: 5px;
+}
+
+.stepText strong {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.stepText small {
+  color: #8a9ab1;
+  font-size: 10px;
+}
+
+.stepArrow {
+  color: #91a2ba;
+  font-size: 14px;
+  text-align: center;
+}
+
+.stepButton[data-active="true"] .stepArrow {
+  color: var(--step-accent, #21b75a);
+  font-size: 10px;
+}
+
+.scene {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #dfe8f4;
+  border-radius: 23px;
+  background:
+    radial-gradient(ellipse at 56% 50%, rgb(208 229 255 / 75%), transparent 48%),
+    linear-gradient(145deg, #f7faff, #edf5ff 64%, #f0fbf4);
+  box-shadow: 0 20px 56px rgb(18 49 87 / 8%);
+}
+
+.sceneHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #6981a3;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.sceneLabel {
+  color: #2363bd;
+  letter-spacing: 0;
+  text-align: right;
+}
+
+.illustration {
+  --scene-accent: #1763dc;
+  position: relative;
+  min-height: 292px;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #fff0d6, #ffe2ed 48%, #eadfff);
+  transition: background 300ms ease;
+}
+
+.illustration[data-scene="review"] {
+  --scene-accent: #1c9b67;
+  background: linear-gradient(135deg, #e1fae8, #d8f6f1 48%, #e1f1ff);
+}
+
+.illustration[data-scene="shopping"] {
+  --scene-accent: #dd6c31;
+  background: linear-gradient(135deg, #ffe1ef, #fff0d9 52%, #efe3ff);
+}
+
+.illustration[data-scene="payment"] {
+  --scene-accent: #087da9;
+  background: linear-gradient(135deg, #deebff, #d6f7ff 50%, #e3f7e9);
+}
+
+.illustration::before,
+.illustration::after {
+  position: absolute;
+  z-index: 0;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  content: "";
+  opacity: 0.85;
+  animation: color-float 3s ease-in-out infinite;
+}
+
+.illustration::before {
+  top: 28px;
+  left: 13%;
+  background: #ffbf47;
+}
+
+.illustration::after {
+  top: 59px;
+  right: 12%;
+  width: 15px;
+  height: 15px;
+  background: #f47eab;
+  animation-delay: -1.4s;
+}
+
+.orbit {
+  position: absolute;
+  top: 31px;
+  left: 50%;
+  width: 208px;
+  height: 208px;
+  border: 1px solid rgb(255 255 255 / 88%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff, rgb(224 239 255 / 45%) 67%, transparent 68%);
+  box-shadow: 0 0 0 20px rgb(255 255 255 / 18%), 0 0 0 42px rgb(255 255 255 / 12%);
+  transform: translateX(-50%);
+}
+
+.actionCard {
+  position: absolute;
+  z-index: 1;
+  top: 50px;
+  left: calc(50% + 50px);
+  display: grid;
+  width: 136px;
+  justify-items: center;
+  gap: 5px;
+  padding: 10px 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--scene-accent) 24%, white);
+  border-radius: 15px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 12px 30px rgb(27 64 111 / 12%);
+  color: #365578;
+  font-size: 9px;
+  font-weight: 800;
+  text-align: center;
+  animation: card-arrive 420ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.actionCard svg {
+  display: block;
+  width: 61px;
+  height: 61px;
+}
+
+.character {
+  --character-shirt: #9253e9;
+  position: absolute;
+  z-index: 2;
+  bottom: 42px;
+  left: calc(50% - 85px);
+  width: 116px;
+  height: 150px;
+  animation: character-bob 2.2s ease-in-out infinite;
+}
+
+.illustration[data-scene="review"] .character,
+.illustration[data-scene="review"] .movingCharacter {
+  --character-shirt: #25a66a;
+}
+
+.illustration[data-scene="shopping"] .character,
+.illustration[data-scene="shopping"] .movingCharacter {
+  --character-shirt: #ec7a36;
+}
+
+.illustration[data-scene="payment"] .character,
+.illustration[data-scene="payment"] .movingCharacter {
+  --character-shirt: #1689b8;
+}
+
+.characterDrawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.floor {
+  position: absolute;
+  bottom: 43px;
+  left: 15%;
+  width: 70%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b6c8dd 20%, #b6c8dd 80%, transparent);
+}
+
+.progressTrack {
+  position: absolute;
+  z-index: 3;
+  right: 12%;
+  bottom: 13px;
+  left: 12%;
+  height: 31px;
+}
+
+.progressBase,
+.progressFill {
+  position: absolute;
+  top: 13px;
+  left: 0;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.progressBase {
+  width: 100%;
+  background: #d7e2f0;
+}
+
+.progressFill {
+  background: linear-gradient(90deg, #9253e9, #25a66a 52%, #f29a32 78%, #1689b8);
+  transition: width 520ms cubic-bezier(.2,.8,.2,1);
+}
+
+.progressDot {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #b6c6d9;
+  box-shadow: 0 0 0 1px #ccd8e7;
+  transform: translateX(-50%);
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.progressDot[data-complete="true"] {
+  background: #22b95d;
+  box-shadow: 0 0 0 1px #22b95d;
+}
+
+.movingCharacter {
+  position: absolute;
+  z-index: 2;
+  top: -34px;
+  width: 32px;
+  height: 44px;
+  transform: translateX(-50%);
+  transition: left 520ms cubic-bezier(.2,.8,.2,1);
+}
+
+.movingCharacter .characterDrawing {
+  filter: drop-shadow(0 3px 4px rgb(13 45 83 / 16%));
+}
+
+.stepDetail {
+  --detail-accent: #9253e9;
+  --detail-soft: #f0e9ff;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.stepDetail[data-step="review"] {
+  --detail-accent: #208b5c;
+  --detail-soft: #e5f7ec;
+}
+
+.stepDetail[data-step="shopping"] {
+  --detail-accent: #d66b30;
+  --detail-soft: #fff0e2;
+}
+
+.stepDetail[data-step="payment"] {
+  --detail-accent: #117ca5;
+  --detail-soft: #e3f5fd;
+}
+
+.stepDetail > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--detail-soft);
+  color: var(--detail-accent);
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.stepDetail h2 {
+  margin: 0 0 5px;
+  color: #18385f;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.stepDetail p {
+  margin: 0;
+  color: #70819a;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.nextButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #0959f8;
+  color: #fff;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.nextButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #074fd9;
+}
+
+.nextButton:disabled {
+  background: #eaf0f7;
+  color: #8392a7;
+  cursor: default;
+}
+
+.nextButton span {
+  font-size: 15px;
+}
+
+@keyframes character-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes card-arrive {
+  from { opacity: 0; transform: translate(10px, 8px) scale(.96); }
+  to { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+@media (max-width: 900px) {
+  .journey {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stepList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .stepList {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .stepButton {
+    min-height: 70px;
+  }
+
+  .scene {
+    padding: 13px;
+    border-radius: 18px;
+  }
+
+  .illustration {
+    min-height: 248px;
+  }
+
+  .orbit {
+    top: 27px;
+    width: 174px;
+    height: 174px;
+  }
+
+  .actionCard {
+    top: 43px;
+    left: calc(50% + 37px);
+    width: 118px;
+  }
+
+  .character {
+    bottom: 40px;
+    left: calc(50% - 72px);
+    width: 100px;
+    height: 130px;
+  }
+
+  .floor {
+    bottom: 40px;
+  }
+
+  .progressTrack {
+    right: 9%;
+    bottom: 10px;
+    left: 9%;
+  }
+
+  .stepDetail {
+    grid-template-columns: 31px minmax(0, 1fr);
+    gap: 9px;
+    margin-top: 15px;
+  }
+
+  .stepDetail > span {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nextButton {
+    margin-left: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character,
+  .actionCard,
+  .illustration::before,
+  .illustration::after {
+    animation: none;
+  }
+
+  .stepButton,
+  .progressFill,
+  .progressDot,
+  .movingCharacter,
+  .nextButton {
+    transition: none;
+  }
+}
