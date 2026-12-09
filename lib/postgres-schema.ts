@@ -192,6 +192,14 @@ CREATE TABLE IF NOT EXISTS user_security_settings (
   attempt_window_started_at TEXT,
   locked_until TEXT
 );
+CREATE TABLE IF NOT EXISTS pin_reset_challenges (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  otp_hash TEXT NOT NULL,
+  otp_salt TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS security_audit_logs (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,

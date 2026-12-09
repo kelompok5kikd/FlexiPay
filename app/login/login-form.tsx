@@ -2,11 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ForgotPinForm } from "./forgot-pin-form";
 
 export function LoginForm({ onSuccess, redirectTo = "/" }: { onSuccess?: () => void; redirectTo?: string }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showForgotPin, setShowForgotPin] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,10 +28,24 @@ export function LoginForm({ onSuccess, redirectTo = "/" }: { onSuccess?: () => v
     } finally { setLoading(false); }
   }
 
-  return <form className="auth-form" onSubmit={submit}>
-    <label>Email<input name="email" type="email" placeholder="nama@email.com" autoComplete="email" required maxLength={254} /></label>
-    <label>PIN FlexiPay (6 digit)<input name="pin" type="password" inputMode="numeric" pattern="[0-9]{6}" placeholder="Masukkan 6 digit PIN" autoComplete="current-password" required minLength={6} maxLength={6} /></label>
-    <p className="auth-error" role="alert">{error}</p>
-    <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Memeriksa akun…" : "Masuk ke akun"}<span>→</span></button>
-  </form>;
+  if (showForgotPin) {
+    return <ForgotPinForm
+      onBack={() => setShowForgotPin(false)}
+      onSuccess={() => {
+        setShowForgotPin(false);
+        setResetNotice("PIN berhasil direset. Silakan masuk dengan PIN baru.");
+      }}
+    />;
+  }
+
+  return <>
+    {resetNotice && <p className="auth-success" role="status">{resetNotice}</p>}
+    <form className="auth-form" onSubmit={submit}>
+      <label>Email<input name="email" type="email" placeholder="nama@email.com" autoComplete="email" required maxLength={254} /></label>
+      <label>PIN FlexiPay (6 digit)<input name="pin" type="password" inputMode="numeric" pattern="[0-9]{6}" placeholder="Masukkan 6 digit PIN" autoComplete="current-password" required minLength={6} maxLength={6} /></label>
+      <p className="auth-error" role="alert">{error}</p>
+      <button className="auth-submit" type="submit" disabled={loading}>{loading ? "Memeriksa akun…" : "Masuk ke akun"}<span>→</span></button>
+    </form>
+    <button className="auth-link" type="button" onClick={() => { setError(""); setResetNotice(""); setShowForgotPin(true); }}>Lupa PIN?</button>
+  </>;
 }
