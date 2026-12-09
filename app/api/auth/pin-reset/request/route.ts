@@ -4,13 +4,6 @@ import { requestPinReset } from "@/lib/auth-db";
 const privateNoStore = { "Cache-Control": "private, no-store, max-age=0" };
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") {
-    return NextResponse.json(
-      { error: "Pemulihan PIN belum tersedia karena kanal verifikasi belum dikonfigurasi." },
-      { status: 503, headers: privateNoStore },
-    );
-  }
-
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400, headers: privateNoStore }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400, headers: privateNoStore });
