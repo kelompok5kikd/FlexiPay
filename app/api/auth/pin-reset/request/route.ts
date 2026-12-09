@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { requestPinReset } from "@/lib/auth-db";
+import { isPinResetDemoEnabled } from "@/lib/pin-reset-demo";
 
 const privateNoStore = { "Cache-Control": "private, no-store, max-age=0" };
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") {
+  if (!isPinResetDemoEnabled()) {
     return NextResponse.json(
-      { error: "Pemulihan PIN belum tersedia karena kanal verifikasi belum dikonfigurasi." },
+      { error: "OTP demo hanya tersedia di development dan preview. Production memerlukan kanal verifikasi email." },
       { status: 503, headers: privateNoStore },
     );
   }

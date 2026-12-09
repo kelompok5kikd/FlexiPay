@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { resetUserPin } from "@/lib/auth-db";
+import { isPinResetDemoEnabled } from "@/lib/pin-reset-demo";
 
 const privateNoStore = { "Cache-Control": "private, no-store, max-age=0" };
 
 export async function POST(request: Request) {
+  if (!isPinResetDemoEnabled()) {
+    return NextResponse.json(
+      { error: "Reset PIN demo hanya tersedia di development dan preview." },
+      { status: 503, headers: privateNoStore },
+    );
+  }
+
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Data pemulihan tidak valid." }, { status: 400, headers: privateNoStore }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Data pemulihan tidak valid." }, { status: 400, headers: privateNoStore });
