@@ -201,6 +201,33 @@ export async function getCatalogProduct(id:string){
   return row?mapProduct(row):null;
 }
 
+export type ProductPurchaseHistory={sameProductOrders:number;sameCategoryOrders:number};
+
+export async function getUserProductPurchaseHistory(userId:string,itemId:string):Promise<ProductPurchaseHistory>{
+  const row=await queryOne(`
+    SELECT
+      COUNT(*) FILTER (WHERE orders.item_id=$2) AS same_product_orders,
+      COUNT(*) FILTER (WHERE orders.item_id<>$2) AS same_category_orders
+    FROM commerce_orders AS orders
+    JOIN commerce_products AS current_product ON current_product.id=$2
+    LEFT JOIN commerce_products AS previous_product ON previous_product.id=orders.item_id
+    WHERE orders.user_id=$1
+      AND orders.order_type='product'
+      AND orders.status IN ('confirmed','processing','completed')
+      AND (
+        orders.item_id=$2
+        OR (
+          previous_product.id IS NOT NULL
+          AND LOWER(BTRIM(previous_product.category))=LOWER(BTRIM(current_product.category))
+        )
+      )
+  `,[userId,itemId]);
+  return {
+    sameProductOrders:Number(row?.same_product_orders??0),
+    sameCategoryOrders:Number(row?.same_category_orders??0),
+  };
+}
+
 async function getAvailableCreditWith(client:DbClient,userId:string){
   const result=await client.query(`SELECT approved_limit FROM credit_applications
     WHERE user_id=$1 AND status='approved' ORDER BY reviewed_at DESC LIMIT 1`,[userId]);

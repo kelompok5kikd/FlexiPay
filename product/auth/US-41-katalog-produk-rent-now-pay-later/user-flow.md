@@ -15,7 +15,11 @@ flowchart TD
     C -->|Rent Now Pay Later| R1[Tampilkan daftar kos dan kontrakan]
 
     P1 --> P2[Pilih produk]
-    P2 --> P3[Tampilkan checkout]
+    P2 --> PA1[Periksa riwayat pembelian produk dan kategori milik pengguna]
+    PA1 --> PA2[Asisten mengajak pengguna meninjau alasan, penggunaan, dan anggaran]
+    PA2 --> PA3{Pengguna ingin melanjutkan?}
+    PA3 -->|Tidak| Z
+    PA3 -->|Ya| P3[Tampilkan data checkout, jumlah, dan harga]
     P3 --> P4[Isi nama penerima, HP aktif, email, alamat lengkap, kode pos]
     P4 --> P5{Data checkout valid?}
     P5 -->|Tidak| PE1[Pesan validasi dan perbaiki data]
@@ -62,14 +66,16 @@ flowchart TD
 
 1. Katalog → Produk.
 2. Pilih produk.
-3. Isi nama penerima, nomor telepon aktif, email, alamat lengkap, dan kode pos.
-4. Validasi data dan hitung total transaksi.
-5. Periksa limit.
-6. Jika limit tidak cukup, tampilkan pesan **“Limit tidak cukup”** dan hentikan proses.
-7. Jika limit cukup, minta PIN.
-8. Verifikasi PIN di backend.
-9. Jika valid, simpan transaksi dan pengurangan limit dalam satu database transaction.
-10. Tampilkan konfirmasi.
+3. Asisten memeriksa riwayat pesanan produk/kategori milik pengguna dan membuka percakapan singkat yang menyesuaikan jawaban.
+4. Pengguna dapat melanjutkan ke checkout atau kembali ke katalog; asisten tidak menolak transaksi.
+5. Isi nama penerima, nomor telepon aktif, email, alamat lengkap, dan kode pos.
+6. Validasi data dan hitung total transaksi.
+7. Periksa limit.
+8. Jika limit tidak cukup, tampilkan pesan **“Limit tidak cukup”** dan hentikan proses.
+9. Jika limit cukup, minta PIN.
+10. Verifikasi PIN di backend.
+11. Jika valid, simpan transaksi dan pengurangan limit dalam satu database transaction.
+12. Tampilkan konfirmasi.
 
 ## 3. Ringkasan Jalur Rent Now, Pay Later
 
@@ -87,6 +93,8 @@ flowchart TD
 ## 4. Titik Validasi Penting
 
 - Harga dan limit dihitung ulang di backend pada saat konfirmasi.
+- Asisten hanya menggunakan riwayat pembelian milik pengguna yang sedang login; pesanan yang dibatalkan tidak dihitung.
+- Percakapan asisten bersifat interaktif berbasis pilihan dan konteks, bukan model AI generatif. Jawaban tidak disimpan dan tidak memengaruhi persetujuan transaksi.
 - PIN diverifikasi menggunakan hash PIN tersimpan; PIN asli tidak disimpan atau dicatat.
 - Pengurangan limit dan penyimpanan transaksi/booking harus atomik.
 - Permintaan berulang menggunakan idempotency key agar tidak terjadi transaksi ganda.

@@ -26,23 +26,25 @@ Kedua jenis transaksi harus memeriksa limit yang tersedia sebelum transaksi dise
 1. Pengguna membuka katalog dan memilih tab **Produk**.
 2. Sistem menampilkan kartu produk yang tersedia, meliputi foto, nama, kategori, deskripsi singkat, harga, dan tombol **Tambah ke keranjang / Beli**.
 3. Pengguna memilih produk.
-4. Sistem menampilkan halaman checkout berisi:
+4. Sebelum menampilkan data checkout, asisten belanja meninjau riwayat pesanan produk/kategori milik pengguna dan mengajukan pertanyaan interaktif tentang kebutuhan, penggunaan, atau anggaran.
+5. Pengguna dapat melanjutkan ke checkout atau kembali ke katalog. Pengingat bersifat sukarela dan tidak menolak maupun mengubah transaksi.
+6. Sistem menampilkan halaman checkout berisi:
    - Nama penerima
    - Nomor telepon aktif
    - Email
    - Alamat lengkap
    - Kode pos
    - Ringkasan produk, jumlah, harga, dan total transaksi
-5. Pengguna mengisi atau memeriksa data penerima dan alamat.
-6. Sistem memvalidasi kelengkapan serta format data.
-7. Sistem memeriksa limit tersedia.
+7. Pengguna mengisi atau memeriksa data penerima dan alamat.
+8. Sistem memvalidasi kelengkapan serta format data.
+9. Sistem memeriksa limit tersedia.
    - Jika limit tidak cukup, tampilkan pesan **“Limit tidak cukup”** dan jangan membuat transaksi berhasil atau mengurangi limit.
    - Jika limit cukup, pengguna dapat melanjutkan.
-8. Pengguna memasukkan PIN transaksi.
-9. Sistem memverifikasi PIN terhadap kredensial PIN yang tersimpan secara aman di database (hash, bukan PIN teks biasa).
-10. Jika PIN salah, tampilkan pesan kesalahan dan izinkan percobaan ulang sesuai batas keamanan.
-11. Jika PIN benar, sistem membuat transaksi pembelian dan mengurangi limit dalam satu proses database yang atomik.
-12. Sistem menampilkan konfirmasi/status transaksi.
+10. Pengguna memasukkan PIN transaksi.
+11. Sistem memverifikasi PIN terhadap kredensial PIN yang tersimpan secara aman di database (hash, bukan PIN teks biasa).
+12. Jika PIN salah, tampilkan pesan kesalahan dan izinkan percobaan ulang sesuai batas keamanan.
+13. Jika PIN benar, sistem membuat transaksi pembelian dan mengurangi limit dalam satu proses database yang atomik.
+14. Sistem menampilkan konfirmasi/status transaksi.
 
 ## 5. Alur Fitur Rent Now, Pay Later
 
@@ -74,6 +76,10 @@ Kedua jenis transaksi harus memeriksa limit yang tersedia sebelum transaksi dise
 - [ ] Sistem hanya menampilkan produk aktif/tersedia.
 - [ ] Kartu produk menampilkan foto, nama, kategori, deskripsi, dan harga.
 - [ ] Pengguna dapat memilih produk dan masuk ke halaman checkout.
+- [ ] Sebelum data checkout ditampilkan, asisten memberi pengingat berbeda untuk produk yang pernah dibeli, kategori serupa, atau pembelian pertama.
+- [ ] Pertanyaan lanjutan menyesuaikan jawaban pengguna dan menyediakan jawaban bebas.
+- [ ] Pengguna dapat memilih melanjutkan atau kembali ke katalog; asisten tidak dapat menolak transaksi.
+- [ ] Riwayat yang digunakan hanya milik pengguna aktif dan tidak mencakup pesanan yang dibatalkan.
 - [ ] Checkout menampilkan nama penerima, nomor HP aktif, email, alamat lengkap, dan kode pos.
 - [ ] Data wajib harus tervalidasi sebelum pengguna melanjutkan.
 - [ ] Sistem menampilkan pesan **“Limit tidak cukup”** jika total transaksi melebihi limit tersedia.
@@ -117,6 +123,8 @@ Kedua jenis transaksi harus memeriksa limit yang tersedia sebelum transaksi dise
 | BR-08 | Durasi sewa minimum 1 bulan dan maksimum 12 bulan. |
 | BR-09 | Kontak WhatsApp hanya ditawarkan setelah booking berhasil. |
 | BR-10 | Harga, limit, ketersediaan, dan status transaksi wajib divalidasi ulang di server saat konfirmasi. |
+| BR-11 | Pengingat hanya membaca riwayat pesanan produk milik pengguna aktif yang berstatus confirmed, processing, atau completed. |
+| BR-12 | Percakapan asisten berbasis pilihan dan konteks; jawaban tidak disimpan dan tidak menentukan keberhasilan transaksi. |
 
 ## 8. Data Input dan Output
 
