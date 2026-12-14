@@ -26,25 +26,27 @@ Kedua jenis transaksi harus memeriksa limit yang tersedia sebelum transaksi dise
 1. Pengguna membuka katalog dan memilih tab **Produk**.
 2. Sistem menampilkan kartu produk yang tersedia, meliputi foto, nama, kategori, deskripsi singkat, harga, dan tombol **Tambah ke keranjang / Beli**.
 3. Pengguna memilih produk.
-4. Sebelum menampilkan data checkout, asisten belanja meninjau riwayat pesanan produk/kategori milik pengguna dan mengajukan pertanyaan interaktif tentang kebutuhan, penggunaan, atau anggaran.
-5. Pengguna dapat melanjutkan ke checkout atau kembali ke katalog. Pengingat bersifat sukarela dan tidak menolak maupun mengubah transaksi.
-6. Sistem menampilkan halaman checkout berisi:
+4. Sebelum menampilkan data checkout, asisten belanja meninjau riwayat pesanan produk/kategori milik pengguna dan membuka chat yang membedakan pembelian pertama dari pembelian berulang.
+5. Pengguna menjawab melalui pilihan cepat atau teks bebas; pertanyaan lanjutan menyesuaikan jawaban tentang kebutuhan, penggantian, hadiah, model baru, promo, dan anggaran.
+6. Jawaban terkait promo memicu pertanyaan apakah produk tetap diinginkan pada harga normal. Asisten juga menawarkan penyimpanan produk di wishlist untuk ditinjau kembali setelah 24 jam.
+7. Pengguna dapat melanjutkan pembayaran kapan saja atau kembali ke katalog. Pengingat bersifat sukarela dan tidak menolak maupun mengubah transaksi.
+8. Sistem menampilkan halaman checkout berisi:
    - Nama penerima
    - Nomor telepon aktif
    - Email
    - Alamat lengkap
    - Kode pos
    - Ringkasan produk, jumlah, harga, dan total transaksi
-7. Pengguna mengisi atau memeriksa data penerima dan alamat.
-8. Sistem memvalidasi kelengkapan serta format data.
-9. Sistem memeriksa limit tersedia.
+9. Pengguna mengisi atau memeriksa data penerima dan alamat.
+10. Sistem memvalidasi kelengkapan serta format data.
+11. Sistem memeriksa limit tersedia.
    - Jika limit tidak cukup, tampilkan pesan **“Limit tidak cukup”** dan jangan membuat transaksi berhasil atau mengurangi limit.
    - Jika limit cukup, pengguna dapat melanjutkan.
-10. Pengguna memasukkan PIN transaksi.
-11. Sistem memverifikasi PIN terhadap kredensial PIN yang tersimpan secara aman di database (hash, bukan PIN teks biasa).
-12. Jika PIN salah, tampilkan pesan kesalahan dan izinkan percobaan ulang sesuai batas keamanan.
-13. Jika PIN benar, sistem membuat transaksi pembelian dan mengurangi limit dalam satu proses database yang atomik.
-14. Sistem menampilkan konfirmasi/status transaksi.
+12. Pengguna memasukkan PIN transaksi.
+13. Sistem memverifikasi PIN terhadap kredensial PIN yang tersimpan secara aman di database (hash, bukan PIN teks biasa).
+14. Jika PIN salah, tampilkan pesan kesalahan dan izinkan percobaan ulang sesuai batas keamanan.
+15. Jika PIN benar, sistem membuat transaksi pembelian dan mengurangi limit dalam satu proses database yang atomik.
+16. Sistem menampilkan konfirmasi/status transaksi.
 
 ## 5. Alur Fitur Rent Now, Pay Later
 
@@ -76,9 +78,14 @@ Kedua jenis transaksi harus memeriksa limit yang tersedia sebelum transaksi dise
 - [ ] Sistem hanya menampilkan produk aktif/tersedia.
 - [ ] Kartu produk menampilkan foto, nama, kategori, deskripsi, dan harga.
 - [ ] Pengguna dapat memilih produk dan masuk ke halaman checkout.
-- [ ] Sebelum data checkout ditampilkan, asisten memberi pengingat berbeda untuk produk yang pernah dibeli, kategori serupa, atau pembelian pertama.
-- [ ] Pertanyaan lanjutan menyesuaikan jawaban pengguna dan menyediakan jawaban bebas.
-- [ ] Pengguna dapat memilih melanjutkan atau kembali ke katalog; asisten tidak dapat menolak transaksi.
+- [ ] Header asisten menampilkan mascot, judul, badge percakapan, dan ringkasan produk.
+- [ ] Chat membedakan bubble asisten dan pengguna; asisten menampilkan indikator mengetik sebelum membalas dan otomatis menggulir ke pesan terbaru.
+- [ ] Pertanyaan awal menyebut nama produk dan harga untuk pembelian pertama; pembelian berulang menyebut riwayat produk/kategori.
+- [ ] Pilihan cepat berubah sesuai tahap percakapan dan jawaban teks bebas tetap tersedia.
+- [ ] Jawaban promo memicu pertanyaan tentang harga normal dan opsi menunda ke wishlist 24 jam.
+- [ ] Produk yang ditunda disimpan di wishlist browser per pengguna dengan waktu peninjauan 24 jam.
+- [ ] CTA pembayaran aktif setelah percakapan selesai, sementara pengguna tetap dapat melewati percakapan dan langsung ke checkout.
+- [ ] Asisten tidak dapat menolak maupun mengubah transaksi.
 - [ ] Riwayat yang digunakan hanya milik pengguna aktif dan tidak mencakup pesanan yang dibatalkan.
 - [ ] Checkout menampilkan nama penerima, nomor HP aktif, email, alamat lengkap, dan kode pos.
 - [ ] Data wajib harus tervalidasi sebelum pengguna melanjutkan.
@@ -125,6 +132,7 @@ Kedua jenis transaksi harus memeriksa limit yang tersedia sebelum transaksi dise
 | BR-10 | Harga, limit, ketersediaan, dan status transaksi wajib divalidasi ulang di server saat konfirmasi. |
 | BR-11 | Pengingat hanya membaca riwayat pesanan produk milik pengguna aktif yang berstatus confirmed, processing, atau completed. |
 | BR-12 | Percakapan asisten berbasis pilihan dan konteks; jawaban tidak disimpan dan tidak menentukan keberhasilan transaksi. |
+| BR-13 | Wishlist penundaan disimpan di browser per pengguna dan menyertakan waktu tinjau 24 jam; bukan notifikasi otomatis. |
 
 ## 8. Data Input dan Output
 

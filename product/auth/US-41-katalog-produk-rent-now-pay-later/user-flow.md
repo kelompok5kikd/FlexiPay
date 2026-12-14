@@ -16,7 +16,7 @@ flowchart TD
 
     P1 --> P2[Pilih produk]
     P2 --> PA1[Periksa riwayat pembelian produk dan kategori milik pengguna]
-    PA1 --> PA2[Asisten mengajak pengguna meninjau alasan, penggunaan, dan anggaran]
+    PA1 --> PA2[Asisten membuka chat sesuai riwayat pembelian]
     PA2 --> PA3{Pengguna ingin melanjutkan?}
     PA3 -->|Tidak| Z
     PA3 -->|Ya| P3[Tampilkan data checkout, jumlah, dan harga]
@@ -66,16 +66,17 @@ flowchart TD
 
 1. Katalog → Produk.
 2. Pilih produk.
-3. Asisten memeriksa riwayat pesanan produk/kategori milik pengguna dan membuka percakapan singkat yang menyesuaikan jawaban.
-4. Pengguna dapat melanjutkan ke checkout atau kembali ke katalog; asisten tidak menolak transaksi.
-5. Isi nama penerima, nomor telepon aktif, email, alamat lengkap, dan kode pos.
-6. Validasi data dan hitung total transaksi.
-7. Periksa limit.
-8. Jika limit tidak cukup, tampilkan pesan **“Limit tidak cukup”** dan hentikan proses.
-9. Jika limit cukup, minta PIN.
-10. Verifikasi PIN di backend.
-11. Jika valid, simpan transaksi dan pengurangan limit dalam satu database transaction.
-12. Tampilkan konfirmasi.
+3. Asisten memeriksa riwayat pesanan produk/kategori milik pengguna, lalu membuka chat dengan pertanyaan dan pilihan yang sesuai.
+4. Jawaban tentang promo memicu pertanyaan harga normal dan pilihan menunda 24 jam ke wishlist; jawaban ragu juga menawarkan penundaan.
+5. Pengguna dapat melanjutkan pembayaran kapan saja atau kembali ke katalog; asisten tidak menolak transaksi.
+6. Isi nama penerima, nomor telepon aktif, email, alamat lengkap, dan kode pos.
+7. Validasi data dan hitung total transaksi.
+8. Periksa limit.
+9. Jika limit tidak cukup, tampilkan pesan **“Limit tidak cukup”** dan hentikan proses.
+10. Jika limit cukup, minta PIN.
+11. Verifikasi PIN di backend.
+12. Jika valid, simpan transaksi dan pengurangan limit dalam satu database transaction.
+13. Tampilkan konfirmasi.
 
 ## 3. Ringkasan Jalur Rent Now, Pay Later
 
