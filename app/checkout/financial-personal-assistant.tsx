@@ -119,7 +119,7 @@ export function FinancialPersonalAssistant({
 }) {
   const [step, setStep] = useState<Step>("motivation");
   const [motivation, setMotivation] = useState("");
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: getOpening(product, purchaseHistory) }]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [customAnswer, setCustomAnswer] = useState("");
   const [ready, setReady] = useState(false);
   const [budgetSafe, setBudgetSafe] = useState<boolean | null>(null);
@@ -146,14 +146,32 @@ export function FinancialPersonalAssistant({
   }
 
   const choices = getChoices(step, motivation);
+  const activeQuestion = step === "motivation"
+    ? getOpening(product, purchaseHistory)
+    : step === "complete"
+      ? budgetSafe
+        ? "Kamu sudah meninjau kebutuhan dan anggaran. Keputusan tetap di tanganmu."
+        : "Kalau masih ragu, kamu boleh menunda dan mempertimbangkannya lagi."
+      : getPrompt(step, motivation, product);
 
   return (
     <div className="financial-assistant">
       <header className="financial-assistant-header">
-        <Image src="/images/financial-assistant-mascot.png" alt="" width={64} height={64} priority />
-        <div>
-          <span>FINANCIAL PERSONAL ASSISTANT</span>
+        <div className="assistant-mascot-stage">
+          <span className="assistant-mascot-glow" aria-hidden="true" />
+          <Image
+            className="assistant-mascot-image"
+            src="/images/financial-assistant-mascot.png"
+            alt="Maskot teman belanja FlexiPay"
+            width={128}
+            height={160}
+            priority
+          />
+        </div>
+        <div className="assistant-question-cloud" aria-live="polite">
+          <span><i aria-hidden="true" /> FINANCIAL PERSONAL ASSISTANT</span>
           <h2>Teman belanja yang mengingatkan</h2>
+          <p key={step}>{activeQuestion}</p>
         </div>
       </header>
       <div className="financial-assistant-product">
@@ -167,7 +185,6 @@ export function FinancialPersonalAssistant({
         ))}
         {step !== "complete" && (
           <>
-            <p className="financial-assistant-message assistant">{getPrompt(step, motivation, product)}</p>
             <div className="financial-assistant-choices">
               {choices.map((choice) => (
                 <button key={choice.value} type="button" onClick={() => answer(choice.value, choice.label)}>{choice.label}</button>

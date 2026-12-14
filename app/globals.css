@@ -522,3 +522,20 @@
 .admin-complaint-history p{margin:9px 0 0;color:#526782;font-size:9px;line-height:1.6}
 .admin-complaint-history small{display:block;color:#8997a9;font-size:8px}
 @media(max-width:780px){.dashboard-heading-actions{width:100%;justify-content:space-between}.complaint-page{padding:34px 16px 50px}.complaint-layout{grid-template-columns:1fr}.complaint-form-card,.complaint-list-card{padding:17px}}
+
+.financial-assistant-header{display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:15px;padding:0}
+.assistant-mascot-stage{position:relative;isolation:isolate;display:grid;min-height:154px;place-items:center;perspective:700px}
+.assistant-mascot-stage:before{position:absolute;z-index:-1;inset:12px 4px;border:1px solid #e4f0e9;border-radius:48% 52% 47% 53%;background:radial-gradient(ellipse at 50% 42%,#fff 10%,#f0fff4 58%,#e6f4eb 100%);box-shadow:inset 0 3px 12px #fff,0 13px 22px #183e2414;content:""}
+.assistant-mascot-glow{position:absolute;z-index:-1;width:70px;height:70px;border-radius:50%;background:#71df8b55;filter:blur(19px)}
+.assistant-mascot-image{width:118px;height:148px;object-fit:contain;transform:perspective(700px) rotateY(-11deg) rotateX(2deg) translateZ(8px);transform-style:preserve-3d;filter:drop-shadow(13px 15px 7px #18365336);animation:financial-mascot-float 4.2s ease-in-out infinite;transition:transform .35s ease,filter .35s ease}
+.financial-assistant-header:hover .assistant-mascot-image{transform:perspective(700px) rotateY(8deg) rotateX(-2deg) translateZ(18px) scale(1.04);filter:drop-shadow(17px 19px 9px #18365342)}
+.assistant-question-cloud{position:relative;min-width:0;padding:19px 21px;border:1px solid #dfece4;border-radius:26px 26px 26px 8px;background:radial-gradient(circle at 100% 0,#effff3 0,transparent 42%),#fff;box-shadow:0 12px 28px #173a2514,inset 0 2px 0 #fff}
+.assistant-question-cloud:before{position:absolute;top:calc(50% - 10px);left:-9px;width:18px;height:18px;transform:rotate(45deg);border-bottom:1px solid #dfece4;border-left:1px solid #dfece4;background:#fff;content:""}
+.assistant-question-cloud>span{display:flex;align-items:center;gap:7px;color:#43835a;font-size:8px;font-weight:900;letter-spacing:1px}
+.assistant-question-cloud>span i{width:7px;height:7px;border-radius:50%;background:#2cc45a;box-shadow:0 0 0 4px #2cc45a1c}
+.assistant-question-cloud h2{margin:7px 0 5px;color:#1b355a;font-size:13px;letter-spacing:-.1px}
+.assistant-question-cloud p{margin:0;color:#405876;font-size:12px;line-height:1.7;overflow-wrap:anywhere;animation:assistant-question-arrive .3s ease both}
+@keyframes financial-mascot-float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes assistant-question-arrive{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(max-width:520px){.financial-assistant-header{grid-template-columns:88px minmax(0,1fr);gap:9px}.assistant-mascot-stage{min-height:124px}.assistant-mascot-stage:before{inset:10px 0}.assistant-mascot-image{width:87px;height:112px}.assistant-question-cloud{padding:14px 13px;border-radius:21px 21px 21px 7px}.assistant-question-cloud>span{font-size:7px;letter-spacing:.65px}.assistant-question-cloud h2{font-size:11px}.assistant-question-cloud p{font-size:11px;line-height:1.55}}
+@media(prefers-reduced-motion:reduce){.assistant-mascot-image,.assistant-question-cloud p{animation:none}.assistant-mascot-image{transition:none}}
