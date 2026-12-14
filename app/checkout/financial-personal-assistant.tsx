@@ -304,70 +304,72 @@ export function FinancialPersonalAssistant({
   }
 
   return (
-    <div className="financial-assistant">
-      <header className="financial-assistant-header">
-        <div className="financial-assistant-brand">
-          <Image
-            className="assistant-mascot-image"
-            src="/images/financial-assistant-mascot.png"
-            alt="Maskot teman belanja FlexiPay"
-            width={58}
-            height={58}
-            priority
-          />
-          <div className="financial-assistant-title">
-            <h2>FINANCIAL PERSONAL ASSISTANT</h2>
-            <span className="financial-assistant-badge">Cek Cepat <i aria-hidden="true">•</i> 2 Pertanyaan</span>
+    <div className={`financial-assistant${ready ? " financial-assistant-ready" : ""}`}>
+      {!ready && (
+        <>
+          <header className="financial-assistant-header">
+            <div className="financial-assistant-brand">
+              <Image
+                className="assistant-mascot-image"
+                src="/images/financial-assistant-mascot.png"
+                alt="Maskot teman belanja FlexiPay"
+                width={58}
+                height={58}
+                priority
+              />
+              <div className="financial-assistant-title">
+                <h2>FINANCIAL PERSONAL ASSISTANT</h2>
+                <span className="financial-assistant-badge">Cek Cepat <i aria-hidden="true">•</i> 2 Pertanyaan</span>
+              </div>
+            </div>
+            <div className="financial-assistant-product">
+              <Image src={product.imageUrl} alt="" width={48} height={48} unoptimized />
+              <div><b>{product.name}</b><strong>{money(product.price)}</strong></div>
+            </div>
+          </header>
+          <div className="financial-assistant-chat" ref={chatRef} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Percakapan dengan asisten belanja">
+            {messages.map((message) => (
+              <div className={`financial-chat-row ${message.role}`} key={message.id}>
+                {message.role === "assistant" && <Image className="financial-chat-avatar" src="/images/financial-assistant-mascot.png" alt="" width={34} height={34} />}
+                <p className="financial-chat-bubble">{message.text}</p>
+              </div>
+            ))}
+            {isTyping && (
+              <div className="financial-chat-row assistant" role="status">
+                <Image className="financial-chat-avatar" src="/images/financial-assistant-mascot.png" alt="" width={34} height={34} />
+                <div className="financial-chat-typing"><span>Asisten sedang mengetik...</span><i /><i /><i /></div>
+              </div>
+            )}
           </div>
-        </div>
-        <div className="financial-assistant-product">
-          <Image src={product.imageUrl} alt="" width={48} height={48} unoptimized />
-          <div><b>{product.name}</b><strong>{money(product.price)}</strong></div>
-        </div>
-      </header>
-      <div className="financial-assistant-chat" ref={chatRef} role="log" aria-live="polite" aria-relevant="additions text" aria-label="Percakapan dengan asisten belanja">
-        {messages.map((message) => (
-          <div className={`financial-chat-row ${message.role}`} key={message.id}>
-            {message.role === "assistant" && <Image className="financial-chat-avatar" src="/images/financial-assistant-mascot.png" alt="" width={34} height={34} />}
-            <p className="financial-chat-bubble">{message.text}</p>
-          </div>
-        ))}
-        {isTyping && (
-          <div className="financial-chat-row assistant" role="status">
-            <Image className="financial-chat-avatar" src="/images/financial-assistant-mascot.png" alt="" width={34} height={34} />
-            <div className="financial-chat-typing"><span>Asisten sedang mengetik...</span><i /><i /><i /></div>
-          </div>
-        )}
-      </div>
-      <section className="financial-assistant-composer" aria-label="Balas asisten">
-        <div className="financial-assistant-choices">
-          {choices.map((choice) => (
-            <button key={choice.value} type="button" disabled={isTyping} onClick={() => answer(choice.value, choice.label)}>{choice.label}</button>
-          ))}
-        </div>
-        <form className="financial-assistant-custom" onSubmit={submitAnswer}>
-          <input
-            aria-label="Ceritakan alasanmu"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            maxLength={300}
-            placeholder="Ceritakan alasanmu..."
-            disabled={isTyping}
-          />
-          <button type="submit" disabled={isTyping || !draft.trim()}>Kirim</button>
-        </form>
-        {wishlistError && <p className="financial-assistant-error" role="alert">{wishlistError}</p>}
-      </section>
-      <footer className="financial-assistant-footer">
-        {!ready && (
-          <div className="financial-assistant-actions">
-            <button className="financial-assistant-pay" type="button" disabled={step !== "complete"} onClick={() => setReady(true)}>Lanjut ke Pembayaran <span aria-hidden="true">→</span></button>
-            <button className="financial-assistant-skip" type="button" onClick={() => setReady(true)}>Lewati &amp; langsung bayar</button>
-          </div>
-        )}
-        <p className="financial-assistant-note">Asisten membantu mengingatkan, bukan melarang. Jawabanmu tidak digunakan untuk menolak transaksi.</p>
-        {ready && <div className="financial-assistant-checkout">{children}</div>}
-      </footer>
+          <section className="financial-assistant-composer" aria-label="Balas asisten">
+            <div className="financial-assistant-choices">
+              {choices.map((choice) => (
+                <button key={choice.value} type="button" disabled={isTyping} onClick={() => answer(choice.value, choice.label)}>{choice.label}</button>
+              ))}
+            </div>
+            <form className="financial-assistant-custom" onSubmit={submitAnswer}>
+              <input
+                aria-label="Ceritakan alasanmu"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                maxLength={300}
+                placeholder="Ceritakan alasanmu..."
+                disabled={isTyping}
+              />
+              <button type="submit" disabled={isTyping || !draft.trim()}>Kirim</button>
+            </form>
+            {wishlistError && <p className="financial-assistant-error" role="alert">{wishlistError}</p>}
+          </section>
+          <footer className="financial-assistant-footer">
+            <div className="financial-assistant-actions">
+              <button className="financial-assistant-pay" type="button" disabled={step !== "complete"} onClick={() => setReady(true)}>Lanjut ke Pembayaran <span aria-hidden="true">→</span></button>
+              <button className="financial-assistant-skip" type="button" onClick={() => setReady(true)}>Lewati &amp; langsung bayar</button>
+            </div>
+            <p className="financial-assistant-note">Asisten membantu mengingatkan, bukan melarang. Jawabanmu tidak digunakan untuk menolak transaksi.</p>
+          </footer>
+        </>
+      )}
+      {ready && <div className="financial-assistant-checkout">{children}</div>}
     </div>
   );
 }

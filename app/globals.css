@@ -571,3 +571,9 @@
 .financial-assistant :focus-visible{outline:3px solid #1764f480;outline-offset:2px}
 @media(max-width:650px){.financial-assistant-header{align-items:flex-start;gap:8px;padding-bottom:13px}.financial-assistant-brand{flex:1;gap:8px}.financial-assistant-brand .assistant-mascot-image{width:46px;height:50px}.financial-assistant-title h2{font-size:10px;letter-spacing:0}.financial-assistant-title .financial-assistant-badge{padding:4px 6px;font-size:8px}.financial-assistant-product{grid-template-columns:38px minmax(0,1fr);flex:none;width:min(175px,42%);gap:7px;padding:6px}.financial-assistant-product>img{width:38px;height:38px}.financial-assistant-product b,.financial-assistant-product strong{font-size:9px}.financial-assistant-chat{min-height:240px;max-height:310px;gap:12px;padding:14px 0}.financial-chat-row{max-width:96%;gap:6px}.financial-chat-avatar{width:27px;height:27px}.financial-chat-bubble{padding:10px 11px;font-size:11px}.financial-assistant-choices{gap:7px}.financial-assistant-choices button{font-size:9px}.financial-assistant-footer{margin:0 -16px -16px;padding:14px 16px 17px}.financial-assistant-actions{align-items:flex-start;flex-direction:column;gap:5px}}
 @media(prefers-reduced-motion:reduce){.financial-assistant-brand .assistant-mascot-image,.financial-chat-typing i{animation:none}.financial-assistant-brand .assistant-mascot-image,.financial-assistant-choices button,.financial-assistant-pay{transition:none}}
+
+.commerce-layout:has(.financial-assistant-ready){grid-template-columns:minmax(0,1fr)}
+.commerce-layout:has(.financial-assistant-ready)>.commerce-side-note{display:none}
+.commerce-container:has(.financial-assistant-ready)>.commerce-heading>p{display:none}
+.financial-assistant-ready{min-width:0;width:100%}
+.financial-assistant-ready .financial-assistant-checkout{width:100%;margin:0;padding:0;border:0}

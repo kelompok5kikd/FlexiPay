@@ -68,7 +68,7 @@ flowchart TD
 2. Pilih produk.
 3. Asisten memeriksa riwayat pesanan produk/kategori milik pengguna, lalu membuka chat dengan pertanyaan dan pilihan yang sesuai.
 4. Jawaban tentang promo memicu pertanyaan harga normal dan pilihan menunda 24 jam ke wishlist; jawaban ragu juga menawarkan penundaan.
-5. Pengguna dapat melanjutkan pembayaran kapan saja atau kembali ke katalog; asisten tidak menolak transaksi.
+5. Pengguna dapat melanjutkan pembayaran kapan saja atau kembali ke katalog; asisten tidak menolak transaksi. Setelah melanjutkan, chat dan catatan asisten ditutup agar formulir pembayaran memakai lebar penuh.
 6. Isi nama penerima, nomor telepon aktif, email, alamat lengkap, dan kode pos.
 7. Validasi data dan hitung total transaksi.
 8. Periksa limit.
